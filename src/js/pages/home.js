@@ -1,52 +1,91 @@
 /**
- * Home page module: keeps initial HTML/LCP unblocked, wires chapter rail
- * navigation with fallback support, and lazily boots the storyboard/WebGL scene.
+ * Home page module (`index.html`):
+ * Keeps initial HTML/LCP completely unblocked, wires fallback timeline
+ * navigation matching the exact `#storyTimeline` / `#storyMobileTimeline`
+ * contract, and lazily boots `storyboard.js` + WebGL.
  */
-function setupChapterNavigation(chapters, chapterButtons, fallbackFigures, progressBar) {
+function setupFallbackNavigation(storyShell, chapters, fallbackFigures) {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desktopTimeline = document.getElementById('storyTimeline');
+  const mobileTimeline = document.getElementById('storyMobileTimeline');
+  const timelineFill = document.getElementById('timelineFill');
+  const mobileTimelineFill = document.getElementById('mobileTimelineFill');
+  const desktopItems = Array.from(document.querySelectorAll('.story-timeline-item[data-timeline-target]'));
+  const mobileButtons = Array.from(document.querySelectorAll('.story-mobile-btn[data-chapter-jump]'));
+  const legacyButtons = Array.from(document.querySelectorAll('[data-chapter-jump]:not(.story-mobile-btn)'));
+  const legacyProgressBar = document.getElementById('chapterProgress');
+
+  const cleanupListeners = [];
 
   const setActiveChapter = (chapterIndex) => {
-    chapterButtons.forEach((btn) => {
-      const isActive = btn.dataset.chapterJump === String(chapterIndex);
+    const isService = chapterIndex >= 2 && chapterIndex <= 5;
+    const serviceRatio = Math.max(0, Math.min(1, (chapterIndex - 2) / 3));
+
+    desktopItems.forEach((item) => {
+      const isActive = isService && item.getAttribute('data-timeline-target') === String(chapterIndex);
+      item.classList.toggle('is-active', isActive);
+      if (isActive) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    });
+
+    mobileButtons.forEach((btn) => {
+      const isActive = isService && btn.getAttribute('data-chapter-jump') === String(chapterIndex);
       btn.classList.toggle('is-active', isActive);
-      if (isActive) {
-        btn.setAttribute('aria-current', 'step');
-      } else {
-        btn.removeAttribute('aria-current');
-      }
+      if (isActive) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
+    });
+
+    legacyButtons.forEach((btn) => {
+      const isActive = btn.getAttribute('data-chapter-jump') === String(chapterIndex);
+      btn.classList.toggle('is-active', isActive);
+      if (isActive) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
     });
 
     fallbackFigures.forEach((fig) => {
-      const isActive = fig.dataset.fallbackChapter === String(chapterIndex);
-      fig.classList.toggle('is-active', isActive);
+      fig.classList.toggle('is-active', fig.dataset.fallbackChapter === String(chapterIndex));
     });
 
-    if (progressBar && chapters.length > 0) {
+    if (timelineFill) {
+      timelineFill.style.transformOrigin = 'top center';
+      timelineFill.style.transform = `scaleY(${serviceRatio})`;
+    }
+    if (mobileTimelineFill) {
+      mobileTimelineFill.style.transformOrigin = 'left center';
+      mobileTimelineFill.style.transform = `scaleX(${serviceRatio})`;
+    }
+    if (legacyProgressBar && chapters.length > 0) {
       const ratio = Math.min(1, Math.max(0, chapterIndex / chapters.length));
-      progressBar.style.transform = `scaleY(${ratio})`;
+      legacyProgressBar.style.transformOrigin = 'top center';
+      legacyProgressBar.style.transform = `scaleY(${ratio})`;
     }
   };
 
-  chapterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetNum = btn.dataset.chapterJump;
-      const targetEl = chapters.find((el) => el.dataset.chapter === targetNum);
+  const bindJump = (el, attr) => {
+    const handler = (event) => {
+      const targetNum = el.getAttribute(attr);
+      const targetEl = chapters.find((c) => c.dataset.chapter === targetNum);
       if (targetEl) {
+        event.preventDefault();
         targetEl.scrollIntoView({
           behavior: prefersReducedMotion ? 'auto' : 'smooth',
-          block: 'start',
+          block: 'center',
         });
       }
-    });
-  });
+    };
+    el.addEventListener('click', handler);
+    cleanupListeners.push(() => el.removeEventListener('click', handler));
+  };
+
+  desktopItems.forEach((el) => bindJump(el, 'data-timeline-target'));
+  mobileButtons.forEach((el) => bindJump(el, 'data-chapter-jump'));
+  legacyButtons.forEach((el) => bindJump(el, 'data-chapter-jump'));
 
   // Smooth jump for in-page chapter links (e.g. "Leistungen entdecken").
   document.querySelectorAll('a[href^="#kapitel-"]').forEach((link) => {
-    link.addEventListener('click', (event) => {
+    const handler = (event) => {
       const hash = link.getAttribute('href');
-      if (!hash || hash.length < 2) {
-        return;
-      }
+      if (!hash || hash.length < 2) return;
       const targetEl = document.getElementById(hash.slice(1));
       if (targetEl) {
         event.preventDefault();
@@ -55,16 +94,18 @@ function setupChapterNavigation(chapters, chapterButtons, fallbackFigures, progr
           block: 'start',
         });
       }
-    });
+    };
+    link.addEventListener('click', handler);
+    cleanupListeners.push(() => link.removeEventListener('click', handler));
   });
 
   setActiveChapter(1);
 
   if (!('IntersectionObserver' in window) || chapters.length === 0) {
-    return () => {};
+    return () => cleanupListeners.forEach((fn) => fn());
   }
 
-  const observer = new IntersectionObserver(
+  const chapterObserver = new IntersectionObserver(
     (entries) => {
       const visible = entries
         .filter((entry) => entry.isIntersecting)
@@ -78,20 +119,36 @@ function setupChapterNavigation(chapters, chapterButtons, fallbackFigures, progr
     {
       threshold: [0.25, 0.5, 0.75],
       rootMargin: '-15% 0px -25% 0px',
-    }
+    },
   );
+  chapters.forEach((el) => chapterObserver.observe(el));
 
-  chapters.forEach((el) => observer.observe(el));
-  return () => observer.disconnect();
+  const shellObserver = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const rect = entry.boundingClientRect;
+      const vh = window.innerHeight || 900;
+      const show = entry.isIntersecting && rect.top < vh * 0.45 && rect.bottom > vh * 0.68;
+      if (desktopTimeline) desktopTimeline.classList.toggle('is-visible', show);
+      if (mobileTimeline) mobileTimeline.classList.toggle('is-visible', show);
+    },
+    { threshold: [0, 0.05, 0.15, 0.5] },
+  );
+  shellObserver.observe(storyShell);
+
+  return () => {
+    chapterObserver.disconnect();
+    shellObserver.disconnect();
+    cleanupListeners.forEach((fn) => fn());
+  };
 }
 
 export function initHomePage() {
   const storyShell = document.getElementById('storyShell');
   const storyStage = document.getElementById('storyStage');
   const canvas = document.getElementById('vemaro-canvas');
-  const fallback = document.getElementById('storyFallback');
-  const progressBar = document.getElementById('chapterProgress');
-  const chapterButtons = Array.from(document.querySelectorAll('[data-chapter-jump]'));
+  const fallbackEl = document.getElementById('storyFallback');
   const chapters = Array.from(document.querySelectorAll('[data-chapter]'));
   const fallbackFigures = Array.from(document.querySelectorAll('[data-fallback-chapter]'));
 
@@ -99,14 +156,13 @@ export function initHomePage() {
     return;
   }
 
-  const cleanupFallbackObserver = setupChapterNavigation(
+  const cleanupFallbackObserver = setupFallbackNavigation(
+    storyShell,
     chapters,
-    chapterButtons,
     fallbackFigures,
-    progressBar
   );
 
-  // Defer storyboard / WebGL imports to keep hero HTML rendering immediate.
+  // Defer storyboard / WebGL imports to keep hero HTML LCP unblocked.
   window.requestAnimationFrame(() => {
     import('../motion/storyboard.js')
       .then((mod) => {
@@ -115,7 +171,7 @@ export function initHomePage() {
             shell: storyShell,
             stage: storyStage,
             canvas,
-            fallbackEl: fallback,
+            fallbackEl,
             onFallbackChange(isFallback) {
               if (storyStage) {
                 storyStage.classList.toggle('is-fallback', Boolean(isFallback));

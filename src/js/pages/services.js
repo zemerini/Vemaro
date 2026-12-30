@@ -1,62 +1,63 @@
 /**
- * Services page module: keeps SVG fallbacks active by default and enhances
- * desktop viewports with the interactive ServicePreview canvas when available.
+ * Services page module (`leistungen.html`):
+ * Keeps crisp SVG `.is-fallback` frames visible by default, and enhances ALL 4
+ * `.service-3d-frame[data-service-scene]` showcases simultaneously using the
+ * single-context scissor renderer (`ServicePreview.js`) when WebGL is supported
+ * and `prefers-reduced-motion` is inactive.
  */
 export function initServicesPage() {
-  const stage = document.getElementById('servicesStage');
-  const canvas = document.getElementById('services-canvas');
+  const root = document.getElementById('servicesShowcaseRoot');
+  const canvas = document.getElementById('services-shared-canvas');
+  const frames = Array.from(document.querySelectorAll('.service-3d-frame[data-service-scene]'));
   const sections = Array.from(document.querySelectorAll('[data-service-section]'));
 
-  if (sections.length === 0) {
-    return;
-  }
-
-  let previewController = null;
-
-  const setActiveService = (serviceKey) => {
-    sections.forEach((sec) => {
-      sec.classList.toggle('is-active', sec.dataset.serviceSection === serviceKey);
+  const markAllFallback = () => {
+    frames.forEach((frame) => {
+      frame.classList.add('is-fallback');
+      frame.classList.remove('is-webgl-active');
     });
-    if (!previewController) {
-      return;
-    }
-    if (typeof previewController.setService === 'function') {
-      previewController.setService(serviceKey);
-    } else if (typeof previewController.setActiveService === 'function') {
-      previewController.setActiveService(serviceKey);
-    } else if (typeof previewController.update === 'function') {
-      previewController.update(serviceKey);
-    }
   };
 
-  setActiveService(sections[0].dataset.serviceSection);
-
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          const key = visible[0].target.dataset.serviceSection;
-          if (key) {
-            setActiveService(key);
+  // Highlight active service section gently on scroll (works with or without WebGL)
+  if (sections.length > 0) {
+    sections[0].classList.add('is-active');
+    if ('IntersectionObserver' in window) {
+      const sectionObserver = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible.length > 0) {
+            const activeKey = visible[0].target.dataset.serviceSection;
+            sections.forEach((sec) => {
+              sec.classList.toggle('is-active', sec.dataset.serviceSection === activeKey);
+            });
           }
-        }
-      },
-      {
-        threshold: [0.25, 0.55],
-        rootMargin: '-20% 0px -25% 0px',
-      }
-    );
-    sections.forEach((sec) => observer.observe(sec));
+        },
+        {
+          threshold: [0.25, 0.55],
+          rootMargin: '-20% 0px -25% 0px',
+        },
+      );
+      sections.forEach((sec) => sectionObserver.observe(sec));
+    }
   }
 
-  const desktopQuery = window.matchMedia('(min-width: 1024px)');
-  if (!desktopQuery.matches || !canvas || !stage) {
-    if (stage) {
-      stage.classList.add('is-fallback');
-    }
+  // Smooth anchor scroll for in-page jump links
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const hash = link.getAttribute('href');
+      if (!hash || hash.length < 2) return;
+      const target = document.getElementById(hash.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  if (!canvas || frames.length === 0) {
+    markAllFallback();
     return;
   }
 
@@ -67,29 +68,29 @@ export function initServicesPage() {
         capMod && typeof capMod.detectCapabilities === 'function'
           ? capMod.detectCapabilities()
           : {
-              tier: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'medium',
-              reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+              tier: reducedMotion ? 'none' : 'medium',
+              reducedMotion,
               webgl: { supported: true },
             };
 
       if (!caps || caps.tier === 'none' || caps.reducedMotion || !caps.webgl?.supported) {
-        stage.classList.add('is-fallback');
+        markAllFallback();
         return;
       }
 
       const previewMod = await import('../webgl/ServicePreview.js');
       if (typeof previewMod.initServicePreview === 'function') {
-        previewController = previewMod.initServicePreview({
-          stage,
+        const previewController = previewMod.initServicePreview({
+          root,
           canvas,
-          sections,
+          frames,
         });
         window.addEventListener('pagehide', () => previewController?.destroy?.(), { once: true });
       } else {
-        stage.classList.add('is-fallback');
+        markAllFallback();
       }
     } catch {
-      stage.classList.add('is-fallback');
+      markAllFallback();
     }
   });
 }

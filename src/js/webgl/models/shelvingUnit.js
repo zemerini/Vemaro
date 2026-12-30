@@ -2,8 +2,9 @@
  * Vemaro 2027 — Procedural Retail Gondola Shelving Unit (Warenverräumung)
  * Modular architectural steel shelving with slotted upright columns, angled
  * kickplates, 4 cantilevered shelves, Electric Blue price-rail highlight tier,
- * slim metal dividers, and 32–36 unbranded retail product packages rendered
- * efficiently via InstancedMesh that smoothly glide into neat facing rows.
+ * slim metal dividers, and varied unbranded retail packages (standard cartons,
+ * wide boxes, cylindrical bottles with necks/caps, and canisters) rendered via
+ * InstancedMesh at physical scale 1.0 that glide smoothly into neat facing rows.
  *
  * Footprint (local): X ∈ [-2.25, +2.25], Z ∈ [-0.52, +0.52], resting on y = 0.
  */
@@ -17,12 +18,27 @@ function smoothstep(edge0, edge1, x) {
 }
 
 /**
+ * Computes calm continuous wave progress [0..1] for standalone showcases:
+ * fill (0..0.48) → serene hold (0.48..0.78) → graceful reset (0.78..1.0).
+ */
+function standaloneWaveProgress(time, speed = 0.14) {
+  const cycle = ((time * speed) % 1 + 1) % 1;
+  if (cycle < 0.48) {
+    return smoothstep(0.0, 0.48, cycle);
+  }
+  if (cycle < 0.78) {
+    return 1.0;
+  }
+  return 1.0 - smoothstep(0.78, 1.0, cycle);
+}
+
+/**
  * Builds a single modular 2-bay retail gondola shelving unit.
  * @param {ReturnType<import('../materials.js').createMaterialPalette>['materials']} materials
- * @param {{ seedOffset?: number }} [options]
+ * @param {{ seedOffset?: number, standaloneLoop?: boolean }} [options]
  */
 export function createShelvingUnit(materials, options = {}) {
-  const { seedOffset = 0 } = options;
+  const { seedOffset = 0, standaloneLoop = false } = options;
   const group = new THREE.Group();
   group.name = 'ShelvingUnit';
   const geos = createGeometryCache();
@@ -32,12 +48,11 @@ export function createShelvingUnit(materials, options = {}) {
   const height = 2.52;
   const halfW = width / 2;
 
-  // ── Base kickplate & levelling feet ─────────────────────────────
+  // ── Base kickplate & levelling skirt ────────────────────────────
   const kickplate = new THREE.Mesh(geos.roundedBox(width - 0.08, 0.14, depth - 0.08, 0.024, 2), materials.slateDark);
   kickplate.position.set(0, 0.07, 0);
   group.add(kickplate);
 
-  // Clean recessed satin aluminium base skirt
   const baseTrim = new THREE.Mesh(geos.roundedBox(width + 0.02, 0.036, depth + 0.02, 0.012, 2), materials.aluminium);
   baseTrim.position.set(0, 0.155, 0);
   group.add(baseTrim);
@@ -52,14 +67,12 @@ export function createShelvingUnit(materials, options = {}) {
     col.position.set(cx, height / 2, 0);
     group.add(col);
 
-    // Subtle dark perforation slot strip on both faces of each upright
     for (const sz of [-0.044, 0.044]) {
       const strip = new THREE.Mesh(slotStripGeo, materials.slateLight);
       strip.position.set(cx, height / 2 + 0.04, sz);
       group.add(strip);
     }
 
-    // Brushed top cap
     const cap = new THREE.Mesh(geos.roundedBox(0.095, 0.045, 0.11, 0.012, 2), materials.aluminium);
     cap.position.set(cx, height + 0.02, 0);
     group.add(cap);
@@ -81,8 +94,10 @@ export function createShelvingUnit(materials, options = {}) {
 
   // ── 4 Cantilevered shelves on BOTH front (+Z) & back (-Z) faces ──
   const shelfLevels = [0.22, 0.80, 1.38, 1.96];
-  const shelfDepth = 0.40;
-  const shelfGeo = geos.roundedBox(width - 0.12, 0.042, shelfDepth, 0.012, 2);
+  const shelfThick = 0.042;
+  const shelfHalfT = shelfThick * 0.5;
+  const shelfDepth = 0.42;
+  const shelfGeo = geos.roundedBox(width - 0.12, shelfThick, shelfDepth, 0.012, 2);
   const railGeo = geos.roundedBox(width - 0.16, 0.036, 0.018, 0.005, 1);
   const bracketGeo = geos.roundedBox(0.028, 0.095, shelfDepth - 0.06, 0.006, 1);
   const dividerGeo = geos.roundedBox(0.014, 0.085, shelfDepth - 0.05, 0.004, 1);
@@ -92,40 +107,40 @@ export function createShelvingUnit(materials, options = {}) {
     const isHighlightTier = tier === 1 || tier === 2;
 
     for (const side of [1, -1]) {
-      const sz = side * (shelfDepth / 2 + 0.025);
+      const sz = side * (shelfDepth / 2 + 0.024);
       const shelf = new THREE.Mesh(shelfGeo, materials.porcelain);
       shelf.position.set(0, sy, sz);
       group.add(shelf);
 
-      // Price rail strip along outer lip (Electric Blue highlight on middle tiers!)
       const railMat = isHighlightTier ? materials.electricBlue : materials.aluminium;
       const rail = new THREE.Mesh(railGeo, railMat);
-      rail.position.set(0, sy - 0.004, side * (shelfDepth + 0.022));
+      rail.position.set(0, sy - 0.003, side * (shelfDepth + 0.021));
       group.add(rail);
 
-      // Cantilevered brackets under each shelf
       for (const bx of [-halfW + 0.22, 0, halfW - 0.22]) {
         const bracket = new THREE.Mesh(bracketGeo, materials.aluminiumDark);
-        bracket.position.set(bx, sy - 0.055, side * (shelfDepth * 0.42 + 0.02));
+        bracket.position.set(bx, sy - 0.054, side * (shelfDepth * 0.42 + 0.02));
         group.add(bracket);
       }
 
-      // Slim metal shelf dividers separating product blocks
       for (const dx of [-1.05, 1.05]) {
         const divider = new THREE.Mesh(dividerGeo, materials.aluminium);
-        divider.position.set(dx, sy + 0.062, sz);
+        divider.position.set(dx, sy + shelfHalfT + 0.0425, sz);
         group.add(divider);
       }
     }
   }
 
-  // ── 36 Organized Unbranded Product Packages via InstancedMesh ────
-  // Split into beveled cartons (24) & cylindrical bottles (12) on the front-facing
-  // side + minimal rear filler cartons (12) so the gondola looks complete from 360°
-  const cartonGeo = geos.roundedBox(0.26, 0.32, 0.21, 0.022, 2);
-  const bottleGeo = geos.cylinder(0.085, 0.09, 0.34, 16);
+  // ── Instanced Unbranded Product Varieties (scale strictly 1.0!) ──
+  // 1) Tall/standard beveled cartons
+  const cartonGeo = geos.roundedBox(0.24, 0.30, 0.19, 0.02, 2);
+  // 2) Wide dry-goods boxes
+  const wideBoxGeo = geos.roundedBox(0.30, 0.21, 0.20, 0.02, 2);
+  // 3) Cylindrical bottles + separate caps seated flush on top
+  const bottleGeo = geos.cylinder(0.072, 0.078, 0.27, 16);
+  const capGeo = geos.cylinder(0.032, 0.038, 0.045, 12);
 
-  const cartonPalette = [
+  const productPalette = [
     new THREE.Color(0xf8fafc), // Crisp porcelain white
     new THREE.Color(0xd9e3f5), // Soft pale blue
     new THREE.Color(0x3b6ef6), // Vemaro Blue accent package
@@ -134,78 +149,110 @@ export function createShelvingUnit(materials, options = {}) {
     new THREE.Color(0x4e5868), // Slate neutral
   ];
 
+  const capPalette = [
+    new THREE.Color(0x133bc4),
+    new THREE.Color(0x3b4454),
+    new THREE.Color(0x245bff),
+    new THREE.Color(0xcdd5e0),
+  ];
+
   const cartonMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.44,
+    roughness: 0.46,
     metalness: 0.04,
   });
 
   const bottleMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.34,
+    roughness: 0.32,
     metalness: 0.08,
   });
 
+  const capMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.38,
+    metalness: 0.12,
+  });
+
   const cartonSpecs = [];
+  const wideBoxSpecs = [];
   const bottleSpecs = [];
 
-  // Deterministic pseudo-random helper
   let seed = 1337 + seedOffset * 97;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
 
-  // Populate front (+Z) shelves richly + back (-Z) shelves lightly for rear 3/4 views
   const xs = [-1.72, -1.36, -0.68, -0.32, 0.36, 0.72, 1.40, 1.76];
 
   for (let tier = 0; tier < shelfLevels.length; tier++) {
-    const sy = shelfLevels[tier] + 0.021; // top surface of shelf
+    const shelfTopY = shelfLevels[tier] + shelfHalfT; // exact top surface of cantilevered shelf
     for (let xi = 0; xi < xs.length; xi++) {
       const x = xs[xi];
-      const useBottle = (tier === 2 && xi < 4) || (tier === 0 && xi >= 4);
-      const scaleY = 0.78 + ((xi + tier) % 3) * 0.14;
-      const scaleX = 0.86 + ((xi * 2 + tier) % 3) * 0.09;
-      const color = cartonPalette[(xi + tier * 2 + seedOffset) % cartonPalette.length];
+      const color = productPalette[(xi + tier * 2 + seedOffset) % productPalette.length];
 
-      // Front row
-      const item = {
-        targetX: x,
-        targetY: sy + (useBottle ? 0.17 * scaleY : 0.16 * scaleY),
-        targetZ: 0.24,
-        startOffsetX: (rand() - 0.5) * 0.18,
-        startOffsetY: 0.0 + (tier >= 1 ? 0.08 + rand() * 0.1 : 0.0),
-        startOffsetZ: 0.22 + rand() * 0.18,
-        startRotY: (rand() - 0.5) * 0.45,
-        scaleX,
-        scaleY,
-        scaleZ: 0.92 + ((xi + tier) % 2) * 0.1,
-        delay: (tier * 0.12 + xi * 0.045) * 0.85,
-        color,
-        isDynamic: tier >= 1 && xi % 2 === 1, // Half of items visibly restock/align during scroll
-      };
-
-      if (useBottle) {
-        bottleSpecs.push(item);
-      } else {
-        cartonSpecs.push(item);
+      // Pick silhouette deterministically per shelf tier & slot
+      let kind = 'carton';
+      if ((tier === 2 && xi < 4) || (tier === 0 && xi >= 4)) {
+        kind = 'bottle';
+      } else if ((tier === 1 && xi >= 4) || (tier === 3 && xi % 3 === 1)) {
+        kind = 'wide';
       }
 
-      // Rear row (every second slot for clean depth at low triangle cost)
+      const scaleY = kind === 'bottle' ? 0.88 + ((xi + tier) % 3) * 0.12 : 0.86 + ((xi + tier) % 3) * 0.1;
+      const scaleX = 0.92 + ((xi * 2 + tier) % 2) * 0.08;
+      const baseHeight = kind === 'bottle' ? 0.27 : kind === 'wide' ? 0.21 : 0.30;
+      const halfH = (baseHeight * scaleY) * 0.5;
+
+      // Exact grounded target Y on shelf top + safe front staging offset (stays over shelf surface!)
+      const isDynamic = tier >= 1 && xi % 2 === 1;
+      const spec = {
+        targetX: x,
+        targetY: shelfTopY + halfH,
+        targetZ: 0.19,
+        startOffsetX: (rand() - 0.5) * 0.055,
+        // Gentle physical settle lift <= 0.045m (strictly below the shelf above!)
+        startOffsetY: 0.02 + rand() * 0.024,
+        // Staged forward on shelf edge (+0.14..0.19m → z = 0.33..0.38, inside shelf front lip 0.44)
+        startOffsetZ: 0.14 + rand() * 0.05,
+        startRotY: (rand() - 0.5) * 0.30,
+        scaleX,
+        scaleY,
+        scaleZ: 0.95,
+        halfH,
+        delay: (tier * 0.10 + xi * 0.04) * 0.78,
+        color,
+        capColor: capPalette[(xi + tier) % capPalette.length],
+        isDynamic,
+      };
+
+      if (kind === 'bottle') {
+        bottleSpecs.push(spec);
+      } else if (kind === 'wide') {
+        wideBoxSpecs.push(spec);
+      } else {
+        cartonSpecs.push(spec);
+      }
+
+      // Rear row (+Z mirrored cleanly to -Z) so the gondola reads richly from 360°
       if (xi % 2 === 0) {
+        const rearHalfH = 0.15 * 0.92;
         cartonSpecs.push({
-          targetX: x + 0.12,
-          targetY: sy + 0.16 * scaleY,
-          targetZ: -0.24,
+          targetX: x + 0.08,
+          targetY: shelfTopY + rearHalfH,
+          targetZ: -0.21,
           startOffsetX: 0,
           startOffsetY: 0,
           startOffsetZ: 0,
           startRotY: 0,
           scaleX: 0.95,
-          scaleY,
-          scaleZ: 0.95,
+          scaleY: 0.92,
+          scaleZ: 0.94,
+          halfH: rearHalfH,
           delay: 0,
-          color: cartonPalette[(xi + tier + 1) % cartonPalette.length],
+          color: productPalette[(xi + tier + 1) % productPalette.length],
+          capColor: capPalette[0],
           isDynamic: false,
         });
       }
@@ -217,28 +264,41 @@ export function createShelvingUnit(materials, options = {}) {
   cartonsMesh.receiveShadow = true;
   cartonsMesh.frustumCulled = false;
 
+  const wideBoxesMesh = new THREE.InstancedMesh(wideBoxGeo, cartonMat, wideBoxSpecs.length);
+  wideBoxesMesh.castShadow = true;
+  wideBoxesMesh.receiveShadow = true;
+  wideBoxesMesh.frustumCulled = false;
+
   const bottlesMesh = new THREE.InstancedMesh(bottleGeo, bottleMat, bottleSpecs.length);
   bottlesMesh.castShadow = true;
   bottlesMesh.receiveShadow = true;
   bottlesMesh.frustumCulled = false;
 
-  for (let i = 0; i < cartonSpecs.length; i++) {
-    cartonsMesh.setColorAt(i, cartonSpecs[i].color);
-  }
+  const capsMesh = new THREE.InstancedMesh(capGeo, capMat, bottleSpecs.length);
+  capsMesh.castShadow = true;
+  capsMesh.receiveShadow = true;
+  capsMesh.frustumCulled = false;
+
+  cartonSpecs.forEach((s, i) => cartonsMesh.setColorAt(i, s.color));
   if (cartonsMesh.instanceColor) cartonsMesh.instanceColor.needsUpdate = true;
 
-  for (let i = 0; i < bottleSpecs.length; i++) {
-    bottlesMesh.setColorAt(i, bottleSpecs[i].color);
-  }
+  wideBoxSpecs.forEach((s, i) => wideBoxesMesh.setColorAt(i, s.color));
+  if (wideBoxesMesh.instanceColor) wideBoxesMesh.instanceColor.needsUpdate = true;
+
+  bottleSpecs.forEach((s, i) => {
+    bottlesMesh.setColorAt(i, s.color);
+    capsMesh.setColorAt(i, s.capColor);
+  });
   if (bottlesMesh.instanceColor) bottlesMesh.instanceColor.needsUpdate = true;
+  if (capsMesh.instanceColor) capsMesh.instanceColor.needsUpdate = true;
 
-  group.add(cartonsMesh, bottlesMesh);
-
+  group.add(cartonsMesh, wideBoxesMesh, bottlesMesh, capsMesh);
   setShadowFlags(group, true, true);
 
   const dummy = new THREE.Object3D();
+  const capDummy = new THREE.Object3D();
 
-  function applySpecs(mesh, specs, progress) {
+  function applySpecs(mesh, specs, progress, pairedCapsMesh = null) {
     for (let i = 0; i < specs.length; i++) {
       const s = specs[i];
       if (!s.isDynamic) {
@@ -246,48 +306,64 @@ export function createShelvingUnit(materials, options = {}) {
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(s.scaleX, s.scaleY, s.scaleZ);
       } else {
-        const localP = smoothstep(s.delay * 0.6, 0.55 + s.delay * 0.42, progress);
+        const localP = smoothstep(s.delay * 0.5, 0.52 + s.delay * 0.44, progress);
         const inv = 1 - localP;
-        // Ease neatly down & backward into exact facing row
+        // Slide smoothly backward & straighten with tiny vertical settle (no ballooning!)
         dummy.position.set(
           s.targetX + s.startOffsetX * inv,
           s.targetY + s.startOffsetY * inv,
           s.targetZ + s.startOffsetZ * inv,
         );
         dummy.rotation.set(0, s.startRotY * inv, 0);
-        // Subtle pop-in scale stability so resting items never vanish at 0
-        const settleScale = 0.72 + 0.28 * smoothstep(0.0, 0.35, localP);
-        dummy.scale.set(s.scaleX * settleScale, s.scaleY * settleScale, s.scaleZ * settleScale);
+        // Physical rigid scale strictly 1.0 of item's manufactured dimensions
+        dummy.scale.set(s.scaleX, s.scaleY, s.scaleZ);
       }
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
+
+      if (pairedCapsMesh) {
+        capDummy.position.set(
+          dummy.position.x,
+          dummy.position.y + s.halfH + 0.0225,
+          dummy.position.z,
+        );
+        capDummy.rotation.copy(dummy.rotation);
+        capDummy.scale.set(1, 1, 1);
+        capDummy.updateMatrix();
+        pairedCapsMesh.setMatrixAt(i, capDummy.matrix);
+      }
     }
     mesh.instanceMatrix.needsUpdate = true;
+    if (pairedCapsMesh) pairedCapsMesh.instanceMatrix.needsUpdate = true;
   }
 
-  let lastProgress = -1;
+  let lastApplied = -1;
 
-  function setProgress(progress = 0) {
-    const p = Math.max(0, Math.min(1, progress));
-    if (Math.abs(p - lastProgress) < 0.0005) return;
-    lastProgress = p;
+  function setProgress(progress = 0, time = 0) {
+    const p = standaloneLoop ? standaloneWaveProgress(time, 0.14) : Math.max(0, Math.min(1, progress));
+    if (Math.abs(p - lastApplied) < 0.0004) return;
+    lastApplied = p;
     applySpecs(cartonsMesh, cartonSpecs, p);
-    applySpecs(bottlesMesh, bottleSpecs, p);
+    applySpecs(wideBoxesMesh, wideBoxSpecs, p);
+    applySpecs(bottlesMesh, bottleSpecs, p, capsMesh);
   }
 
-  setProgress(0.35);
+  setProgress(standaloneLoop ? 0 : 0.35, 0);
 
   return {
     group,
     setProgress,
-    update(progress) {
-      setProgress(progress ?? lastProgress);
+    update(progress, time = 0) {
+      setProgress(progress ?? lastApplied, time);
     },
     dispose() {
       cartonsMesh.dispose();
+      wideBoxesMesh.dispose();
       bottlesMesh.dispose();
+      capsMesh.dispose();
       cartonMat.dispose();
       bottleMat.dispose();
+      capMat.dispose();
       geos.dispose();
     },
   };

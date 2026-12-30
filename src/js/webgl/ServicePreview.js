@@ -1,10 +1,18 @@
 /**
- * Vemaro 2027 — Standalone 3D Service Preview (`ServicePreview.js`)
- * For `leistungen.html`: mounts a single lightweight WebGLRenderer onto
- * `#services-canvas` inside `#servicesStage` and smoothly cross-transitions
- * between the 4 procedural service models centered on clean circular
- * architectural plinths:
+ * Vemaro 2027 — Single-Context Multi-Viewport Scissor Showcase (`ServicePreview.js`)
+ *
+ * Powers ALL 4 procedural 3D service showcases on `leistungen.html` inside ONE
+ * shared WebGLRenderer mounted on `#services-shared-canvas`:
  *   'kassenkraefte' | 'warenverraeumung' | 'lagerhelfer' | 'reinigungskraefte'
+ *
+ * Key engineering guarantees:
+ * - Single WebGL context, single PMREM RoomEnvironment, single material palette.
+ * - Full-rect `setViewport` + header-clamped `setScissor` so models never paint
+ *   over `.site-header` and never distort when partially scrolled beneath it.
+ * - Exact camera-basis bounding-box projection fit so every model remains 100%
+ *   visible with studio margin at any aspect ratio (320px → 2560px).
+ * - Visibility pausing via `visibilitychange` + `IntersectionObserver`.
+ * - Graceful `.is-fallback` restoration on reduced motion or WebGL context loss.
  */
 
 import * as THREE from 'three';
@@ -16,18 +24,39 @@ import { createShelvingUnit } from './models/shelvingUnit.js';
 import { createWarehouseZone } from './models/warehouseZone.js';
 import { createCleaningMachine } from './models/cleaningMachine.js';
 
-const SERVICE_KEYS = [
-  'kassenkraefte',
-  'warenverraeumung',
-  'lagerhelfer',
-  'reinigungskraefte',
-];
-
-const SERVICE_CAMERA = {
-  kassenkraefte: { pos: [4.8, 3.2, 5.2], target: [0.0, 0.9, 0.0], baseRotY: -0.25 },
-  warenverraeumung: { pos: [4.6, 2.8, 5.8], target: [0.0, 1.25, 0.0], baseRotY: -0.18 },
-  lagerhelfer: { pos: [5.9, 4.4, 6.2], target: [0.0, 1.4, -0.2], baseRotY: -0.22 },
-  reinigungskraefte: { pos: [3.2, 2.15, 3.8], target: [0.0, 0.62, 0.0], baseRotY: -0.35 },
+const SERVICE_CONFIG = {
+  kassenkraefte: {
+    azimuth: 0.56,
+    elevation: 0.42,
+    fov: 32,
+    margin: 1.24,
+    shadowY: -0.008,
+    shadowScale: [5.4, 2.8],
+  },
+  warenverraeumung: {
+    azimuth: 0.44,
+    elevation: 0.28,
+    fov: 32,
+    margin: 1.22,
+    shadowY: -0.008,
+    shadowScale: [5.6, 2.6],
+  },
+  lagerhelfer: {
+    azimuth: 0.54,
+    elevation: 0.44,
+    fov: 34,
+    margin: 1.22,
+    shadowY: -0.008,
+    shadowScale: [6.4, 5.4],
+  },
+  reinigungskraefte: {
+    azimuth: 0.58,
+    elevation: 0.40,
+    fov: 32,
+    margin: 1.22,
+    shadowY: -0.148,
+    shadowScale: [5.4, 3.3],
+  },
 };
 
 function normalizeServiceKey(raw) {
@@ -36,62 +65,158 @@ function normalizeServiceKey(raw) {
   if (s.includes('ware') || s.includes('regal')) return 'warenverraeumung';
   if (s.includes('lager') || s.includes('hub')) return 'lagerhelfer';
   if (s.includes('reinig') || s.includes('clean')) return 'reinigungskraefte';
-  return SERVICE_KEYS.includes(s) ? s : 'kassenkraefte';
+  return Object.prototype.hasOwnProperty.call(SERVICE_CONFIG, s) ? s : null;
 }
 
 /**
- * Wraps a procedural station centered on a crisp circular museum plinth.
+ * Computes the 8 corners of a Box3 in world space once.
  */
-function buildPlinthWrapper(modelGroup, materials, radius = 2.65) {
-  const wrapper = new THREE.Group();
-
-  const plinthGeo = new THREE.CylinderGeometry(radius, radius + 0.14, 0.24, 48);
-  const plinth = new THREE.Mesh(plinthGeo, materials.porcelain);
-  plinth.position.y = -0.12;
-  plinth.receiveShadow = true;
-  plinth.castShadow = true;
-
-  const ringGeo = new THREE.TorusGeometry(radius + 0.02, 0.022, 10, 64);
-  const ring = new THREE.Mesh(ringGeo, materials.electricBlue);
-  ring.rotation.x = Math.PI / 2;
-  ring.position.y = -0.02;
-
-  const shadowGeo = new THREE.PlaneGeometry(radius * 3.1, radius * 3.1);
-  const shadow = new THREE.Mesh(shadowGeo, materials.contactShadow);
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -0.245;
-
-  wrapper.add(shadow, plinth, ring, modelGroup);
-
-  return {
-    wrapper,
-    dispose() {
-      plinthGeo.dispose();
-      ringGeo.dispose();
-      shadowGeo.dispose();
-    },
-  };
+function getBoxCorners(box) {
+  const min = box.min;
+  const max = box.max;
+  return [
+    new THREE.Vector3(min.x, min.y, min.z),
+    new THREE.Vector3(min.x, min.y, max.z),
+    new THREE.Vector3(min.x, max.y, min.z),
+    new THREE.Vector3(min.x, max.y, max.z),
+    new THREE.Vector3(max.x, min.y, min.z),
+    new THREE.Vector3(max.x, min.y, max.z),
+    new THREE.Vector3(max.x, max.y, min.z),
+    new THREE.Vector3(max.x, max.y, max.z),
+  ];
 }
 
 /**
- * Initializes the lightweight 3D service preview stage on `leistungen.html`.
+ * Frames a PerspectiveCamera accurately around a bounding box from (azimuth, elevation)
+ * using exact projected camera-basis extents so zero corners clip at any aspect ratio.
+ */
+function updateCameraFit(camera, center, corners, aspect, { azimuth, elevation, margin }, tiltX = 0, tiltY = 0) {
+  const safeAspect = Math.max(0.25, aspect);
+  camera.aspect = safeAspect;
+
+  const az = azimuth + tiltX;
+  const el = THREE.MathUtils.clamp(elevation + tiltY, 0.14, 0.92);
+
+  const cosEl = Math.cos(el);
+  const viewDir = new THREE.Vector3(
+    Math.sin(az) * cosEl,
+    Math.sin(el),
+    Math.cos(az) * cosEl,
+  ).normalize();
+
+  // Camera right & up basis vectors perpendicular to viewDir
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3().crossVectors(worldUp, viewDir).normalize();
+  const up = new THREE.Vector3().crossVectors(viewDir, right).normalize();
+
+  let maxRight = 0;
+  let maxUp = 0;
+  let maxDepth = 0;
+  const delta = new THREE.Vector3();
+
+  for (let i = 0; i < corners.length; i++) {
+    delta.subVectors(corners[i], center);
+    const rx = Math.abs(delta.dot(right));
+    const uy = Math.abs(delta.dot(up));
+    const dz = Math.abs(delta.dot(viewDir));
+    if (rx > maxRight) maxRight = rx;
+    if (uy > maxUp) maxUp = uy;
+    if (dz > maxDepth) maxDepth = dz;
+  }
+
+  const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+  const tanHalfV = Math.tan(vFovRad * 0.5);
+  const tanHalfH = tanHalfV * safeAspect;
+
+  const distV = (maxUp * margin) / tanHalfV;
+  const distH = (maxRight * margin) / tanHalfH;
+  const dist = Math.max(distV, distH) + maxDepth * 0.95;
+
+  camera.near = Math.max(0.2, dist - maxDepth * 2.5);
+  camera.far = dist + maxDepth * 4.5 + 10;
+  camera.position.copy(center).addScaledVector(viewDir, dist);
+  camera.lookAt(center);
+  camera.updateProjectionMatrix();
+}
+
+/**
+ * Adds balanced studio lighting (hemi + soft directional key + cool rim) to a scene.
+ */
+function addStudioLighting(scene, enableShadows) {
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xdce6f5, 0.72);
+  const key = new THREE.DirectionalLight(0xffffff, 1.82);
+  key.position.set(6.5, 11, 7.5);
+  if (enableShadows) {
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -4.2;
+    key.shadow.camera.right = 4.2;
+    key.shadow.camera.top = 4.2;
+    key.shadow.camera.bottom = -4.2;
+    key.shadow.camera.near = 2;
+    key.shadow.camera.far = 24;
+    key.shadow.camera.updateProjectionMatrix();
+    key.shadow.normalBias = 0.025;
+    key.shadow.bias = -0.0002;
+    key.shadow.radius = 2.5;
+  }
+  const rim = new THREE.DirectionalLight(0xdbe8ff, 0.58);
+  rim.position.set(-6.5, 5.5, -5.5);
+  scene.add(hemi, key, rim);
+}
+
+/**
+ * Instantiates the procedural 3D model for a given normalized service key.
+ */
+function buildServiceModel(key, materials) {
+  switch (key) {
+    case 'kassenkraefte':
+      return createCheckoutStation(materials, { standaloneLoop: true });
+    case 'warenverraeumung':
+      return createShelvingUnit(materials, { seedOffset: 1, standaloneLoop: true });
+    case 'lagerhelfer':
+      return createWarehouseZone(materials, { standaloneLoop: true });
+    case 'reinigungskraefte':
+      return createCleaningMachine(materials, { standalone: true, standaloneLoop: true });
+    default:
+      return null;
+  }
+}
+
+/**
+ * Sets fallback CSS state on a list of frame elements.
+ */
+function setFramesFallback(frames, isFallback) {
+  for (const frame of frames) {
+    frame.classList.toggle('is-fallback', isFallback);
+    frame.classList.toggle('is-webgl-active', !isFallback);
+  }
+}
+
+/**
+ * Initializes the single-context multi-viewport scissor showcase for `leistungen.html`.
  * @param {{
- *   stage?: HTMLElement | null,
+ *   root?: HTMLElement | null,
  *   canvas?: HTMLCanvasElement | null,
- *   sections?: NodeListOf<Element> | Element[]
+ *   frames?: NodeListOf<Element> | Element[]
  * }} options
- * @returns {{ destroy: () => void, setService: (key: string) => void }}
+ * @returns {{ destroy: () => void }}
  */
-export function initServicePreview({ stage = null, canvas = null, sections = [] } = {}) {
-  const caps = detectCapabilities();
+export function initServicePreview({ root = null, canvas = null, frames = [] } = {}) {
+  const frameList =
+    frames && frames.length > 0
+      ? Array.from(frames)
+      : Array.from((root || document).querySelectorAll('.service-3d-frame[data-service-scene]'));
 
-  // Only mount WebGL on desktop when WebGL is supported and reduced motion is off
-  if (!canvas || caps.tier === 'none' || !caps.isDesktop) {
-    if (stage) stage.classList.add('is-fallback');
-    return {
-      destroy() {},
-      setService() {},
-    };
+  if (!canvas || frameList.length === 0) {
+    setFramesFallback(frameList, true);
+    return { destroy() {} };
+  }
+
+  const caps = detectCapabilities();
+  if (caps.tier === 'none' || caps.reducedMotion || !caps.webgl?.supported) {
+    setFramesFallback(frameList, true);
+    return { destroy() {} };
   }
 
   let renderer;
@@ -103,109 +228,129 @@ export function initServicePreview({ stage = null, canvas = null, sections = [] 
       powerPreference: 'default',
     });
   } catch {
-    if (stage) stage.classList.add('is-fallback');
-    return { destroy() {}, setService() {} };
+    setFramesFallback(frameList, true);
+    return { destroy() {} };
   }
 
-  const maxPixelRatio = caps.tier === 'high' ? 2 : 1.5;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+  // Adaptive DPR: <= 2 desktop, <= 1.5 tablet, <= 1.25 mobile
+  const getMaxDpr = () => {
+    const w = window.innerWidth || 1280;
+    if (caps.tier === 'high' && w >= 1024) return 2;
+    if (w >= 640 && caps.tier !== 'low') return 1.5;
+    return 1.25;
+  };
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getMaxDpr()));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.06;
+  renderer.autoClear = false;
+  renderer.setClearColor(0x000000, 0);
 
   const enableShadows = caps.tier !== 'low';
   renderer.shadowMap.enabled = enableShadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
-  const scene = new THREE.Scene();
-
+  // Single shared PMREM RoomEnvironment + single shared material palette
   const pmrem = new THREE.PMREMGenerator(renderer);
   const roomEnv = new RoomEnvironment();
   const envRT = pmrem.fromScene(roomEnv, 0.04);
-  scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.78;
   roomEnv.dispose();
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xdce6f5, 0.65);
-  const key = new THREE.DirectionalLight(0xffffff, 1.78);
-  key.position.set(7, 12, 8);
-  if (enableShadows) {
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    key.shadow.camera.left = -5;
-    key.shadow.camera.right = 5;
-    key.shadow.camera.top = 5;
-    key.shadow.camera.bottom = -5;
-    key.shadow.camera.near = 2;
-    key.shadow.camera.far = 26;
-    key.shadow.camera.updateProjectionMatrix();
-    key.shadow.normalBias = 0.025;
-    key.shadow.bias = -0.0002;
+  const palette = createMaterialPalette({
+    maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+  });
+
+  // Build one independent Scene + Camera + Model per valid `.service-3d-frame`
+  const entries = [];
+  const shadowGeos = [];
+
+  for (const frame of frameList) {
+    const rawKey = frame.getAttribute('data-service-scene') || frame.dataset?.serviceScene;
+    const key = normalizeServiceKey(rawKey);
+    if (!key) continue;
+
+    const cfg = SERVICE_CONFIG[key];
+    const scene = new THREE.Scene();
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.80;
+    addStudioLighting(scene, enableShadows);
+
+    const model = buildServiceModel(key, palette.materials);
+    if (!model) continue;
+
+    // Grounded soft radial contact shadow disc tucked cleanly underneath model/plinth
+    const shGeo = new THREE.PlaneGeometry(cfg.shadowScale[0], cfg.shadowScale[1]);
+    shadowGeos.push(shGeo);
+    const shMesh = new THREE.Mesh(shGeo, palette.materials.contactShadow);
+    shMesh.rotation.x = -Math.PI / 2;
+    shMesh.position.set(0, cfg.shadowY, key === 'lagerhelfer' ? 0.1 : 0);
+    shMesh.renderOrder = -2;
+
+    scene.add(shMesh, model.group);
+
+    // Measure full resting bounding box for zero-clip responsive framing
+    model.update(0, 0.25);
+    scene.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model.group);
+    // Pad slightly on warehouse & shelving so animated extremes never touch frame edge
+    if (key === 'lagerhelfer') {
+      box.expandByVector(new THREE.Vector3(0.18, 0.18, 0.22));
+    } else if (key === 'kassenkraefte') {
+      box.expandByVector(new THREE.Vector3(0.12, 0.1, 0.1));
+    } else if (key === 'warenverraeumung') {
+      box.expandByVector(new THREE.Vector3(0.1, 0.1, 0.16));
+    } else if (key === 'reinigungskraefte') {
+      box.expandByVector(new THREE.Vector3(0.08, 0.08, 0.08));
+    }
+
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    const corners = getBoxCorners(box);
+
+    const camera = new THREE.PerspectiveCamera(cfg.fov, 1, 0.2, 60);
+    updateCameraFit(camera, center, corners, 1.33, cfg);
+
+    entries.push({
+      key,
+      cfg,
+      frame,
+      scene,
+      camera,
+      model,
+      center,
+      corners,
+      localTime: entries.length * 1.15, // subtle phase offset so cards don't pulse in lockstep
+      isIntersecting: false,
+      lastAspect: 0,
+      tiltX: 0,
+      tiltY: 0,
+      targetTiltX: 0,
+      targetTiltY: 0,
+    });
   }
-  const rim = new THREE.DirectionalLight(0xdbe8ff, 0.55);
-  rim.position.set(-7, 6, -6);
-  scene.add(hemi, key, rim);
 
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 60);
-  const palette = createMaterialPalette({ maxAnisotropy: renderer.capabilities.getMaxAnisotropy() });
-
-  // Instantiate the 4 standalone models wrapped on circular plinths
-  const models = {
-    kassenkraefte: createCheckoutStation(palette.materials),
-    warenverraeumung: createShelvingUnit(palette.materials, { seedOffset: 1 }),
-    lagerhelfer: createWarehouseZone(palette.materials),
-    reinigungskraefte: createCleaningMachine(palette.materials, { standalone: true }),
-  };
-
-  const entries = {
-    kassenkraefte: {
-      model: models.kassenkraefte,
-      ...buildPlinthWrapper(models.kassenkraefte.group, palette.materials, 2.7),
-      scale: 0.001,
-    },
-    warenverraeumung: {
-      model: models.warenverraeumung,
-      ...buildPlinthWrapper(models.warenverraeumung.group, palette.materials, 2.75),
-      scale: 0.001,
-    },
-    lagerhelfer: {
-      model: models.lagerhelfer,
-      ...buildPlinthWrapper(models.lagerhelfer.group, palette.materials, 3.25),
-      scale: 0.001,
-    },
-    reinigungskraefte: {
-      model: models.reinigungskraefte,
-      ...buildPlinthWrapper(models.reinigungskraefte.group, palette.materials, 1.95),
-      scale: 0.001,
-    },
-  };
-
-  for (const keyName of SERVICE_KEYS) {
-    const entry = entries[keyName];
-    entry.wrapper.visible = false;
-    entry.wrapper.scale.setScalar(0.001);
-    scene.add(entry.wrapper);
+  if (entries.length === 0) {
+    for (const g of shadowGeos) g.dispose();
+    palette.dispose();
+    envRT.dispose();
+    pmrem.dispose();
+    renderer.dispose();
+    setFramesFallback(frameList, true);
+    return { destroy() {} };
   }
 
-  let activeKey = 'kassenkraefte';
-  entries[activeKey].wrapper.visible = true;
-  entries[activeKey].scale = 1.0;
-  entries[activeKey].wrapper.scale.setScalar(1.0);
+  // WebGL ready — toggle active class so SVG fallbacks cross-fade out cleanly
+  setFramesFallback(
+    entries.map((e) => e.frame),
+    false,
+  );
+  canvas.classList.add('is-webgl-active');
+  if (root) root.classList.add('is-webgl-active');
 
-  // Camera damping targets
-  const camPos = new THREE.Vector3(...SERVICE_CAMERA[activeKey].pos);
-  const camTarget = new THREE.Vector3(...SERVICE_CAMERA[activeKey].target);
-  const desiredPos = camPos.clone();
-  const desiredTarget = camTarget.clone();
-
-  let pointerX = 0;
-  let pointerY = 0;
-  let pointerTargetX = 0;
-  let pointerTargetY = 0;
-
+  const headerEl = document.querySelector('.site-header');
   let disposed = false;
   let contextLost = false;
-  let isVisible = true;
   let isTabVisible = !document.hidden;
   let isLoopRunning = false;
 
@@ -214,77 +359,107 @@ export function initServicePreview({ stage = null, canvas = null, sections = [] 
 
   const resize = () => {
     if (disposed) return;
-    const host = stage || canvas.parentElement || document.documentElement;
-    const rect = host.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width || 480));
-    const h = Math.max(1, Math.round(rect.height || 420));
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const h = Math.max(1, Math.round(rect.height || window.innerHeight));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, getMaxDpr()));
     renderer.setSize(w, h, false);
+    // Invalidate cached aspects so every frame re-fits on next render
+    for (const e of entries) e.lastAspect = 0;
   };
 
-  const setActiveService = (rawKey) => {
-    const next = normalizeServiceKey(rawKey);
-    activeKey = next;
-    const cfg = SERVICE_CAMERA[next];
-    desiredPos.set(...cfg.pos);
-    desiredTarget.set(...cfg.target);
-    if (stage) stage.setAttribute('data-active-service', next);
-    startLoop();
+  const hasAnyVisibleFrame = () => entries.some((e) => e.isIntersecting);
+
+  const renderFrame = (dt) => {
+    const canvasRect = canvas.getBoundingClientRect();
+    const canvasW = canvasRect.width;
+    const canvasH = canvasRect.height;
+    if (canvasW < 2 || canvasH < 2) return;
+
+    const headerBottom = headerEl ? Math.max(0, headerEl.getBoundingClientRect().bottom) : 0;
+    const safeTop = Math.max(canvasRect.top, headerBottom);
+    const safeBottom = canvasRect.bottom;
+    const safeLeft = canvasRect.left;
+    const safeRight = canvasRect.right;
+
+    // Clear full transparent canvas once before drawing scissored viewports
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, canvasW, canvasH);
+    renderer.clear(true, true, false);
+    renderer.setScissorTest(true);
+
+    const damp = 1 - Math.exp(-8.0 * dt);
+
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      const rect = entry.frame.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) continue;
+
+      // Intersect frame box with safe visible viewport below sticky header
+      const clipLeft = Math.max(rect.left, safeLeft);
+      const clipRight = Math.min(rect.right, safeRight);
+      const clipTop = Math.max(rect.top, safeTop);
+      const clipBottom = Math.min(rect.bottom, safeBottom);
+
+      if (clipRight <= clipLeft || clipBottom <= clipTop) {
+        // Completely out of safe viewport — pause this model's local clock
+        continue;
+      }
+
+      // Advance local animation clock only while visible
+      entry.localTime += dt;
+      entry.model.update(0, entry.localTime);
+
+      // Gentle clamped desktop pointer tilt
+      entry.tiltX += (entry.targetTiltX - entry.tiltX) * damp;
+      entry.tiltY += (entry.targetTiltY - entry.tiltY) * damp;
+
+      const aspect = rect.width / rect.height;
+      updateCameraFit(
+        entry.camera,
+        entry.center,
+        entry.corners,
+        aspect,
+        entry.cfg,
+        entry.tiltX,
+        entry.tiltY,
+      );
+      entry.lastAspect = aspect;
+
+      // Full element rect for viewport (prevents ANY distortion under sticky header!)
+      const vpX = rect.left - canvasRect.left;
+      const vpY = canvasH - (rect.bottom - canvasRect.top);
+      const vpW = rect.width;
+      const vpH = rect.height;
+
+      // Clamped safe rect for scissor (prevents painting over `.site-header`!)
+      const scX = clipLeft - canvasRect.left;
+      const scY = canvasH - (clipBottom - canvasRect.top);
+      const scW = clipRight - clipLeft;
+      const scH = clipBottom - clipTop;
+
+      renderer.setViewport(vpX, vpY, vpW, vpH);
+      renderer.setScissor(scX, scY, scW, scH);
+      renderer.clearDepth();
+      renderer.render(entry.scene, entry.camera);
+    }
+
+    renderer.setScissorTest(false);
   };
 
   const tick = () => {
-    if (disposed || contextLost || !isVisible || !isTabVisible) {
+    if (disposed || contextLost || !isTabVisible || !hasAnyVisibleFrame()) {
       stopLoop();
       return;
     }
 
     timer.update();
     const dt = Math.min(timer.getDelta(), 0.05);
-    const t = timer.getElapsed();
-    const damp = 1 - Math.exp(-7.5 * dt);
-
-    pointerX += (pointerTargetX - pointerX) * damp;
-    pointerY += (pointerTargetY - pointerY) * damp;
-
-    camPos.lerp(desiredPos, damp);
-    camTarget.lerp(desiredTarget, damp);
-
-    camera.position.set(
-      camPos.x + pointerX * 0.45,
-      camPos.y - pointerY * 0.25,
-      camPos.z,
-    );
-    camera.lookAt(camTarget);
-
-    // Smooth scale cross-transition between service plinths
-    for (const k of SERVICE_KEYS) {
-      const entry = entries[k];
-      const targetScale = k === activeKey ? 1.0 : 0.0;
-      entry.scale += (targetScale - entry.scale) * (1 - Math.exp(-9.0 * dt));
-
-      if (entry.scale < 0.015 && k !== activeKey) {
-        entry.wrapper.visible = false;
-        entry.scale = 0;
-        continue;
-      }
-
-      entry.wrapper.visible = true;
-      entry.wrapper.scale.setScalar(Math.max(0.01, entry.scale));
-      const baseRot = SERVICE_CAMERA[k].baseRotY;
-      entry.wrapper.rotation.y = baseRot + Math.sin(t * 0.42) * 0.14 + pointerX * 0.18;
-
-      // Gentle alive loop animation tailored to each service
-      const loopP = 0.5 + 0.45 * Math.sin(t * 0.72);
-      entry.model.update(loopP, t);
-    }
-
-    renderer.render(scene, camera);
+    renderFrame(dt);
   };
 
   const startLoop = () => {
-    if (disposed || contextLost || isLoopRunning || !isVisible || !isTabVisible) return;
+    if (disposed || contextLost || isLoopRunning || !isTabVisible || !hasAnyVisibleFrame()) return;
     isLoopRunning = true;
     renderer.setAnimationLoop(tick);
   };
@@ -295,99 +470,115 @@ export function initServicePreview({ stage = null, canvas = null, sections = [] 
     renderer.setAnimationLoop(null);
   };
 
-  // Listeners & observers
-  const onPointerMove = (e) => {
-    const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-    const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-    pointerTargetX = Math.max(-1, Math.min(1, nx));
-    pointerTargetY = Math.max(-1, Math.min(1, ny));
-  };
+  // Pointer orbit tilt on desktop frames only (disabled on coarse/touch pointers)
+  const pointerHandlers = [];
+  if (!caps.isTouch) {
+    for (const entry of entries) {
+      const onMove = (ev) => {
+        const rect = entry.frame.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) return;
+        const nx = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((ev.clientY - rect.top) / rect.height) * 2 - 1;
+        entry.targetTiltX = THREE.MathUtils.clamp(nx, -1, 1) * 0.20;
+        entry.targetTiltY = THREE.MathUtils.clamp(ny, -1, 1) * 0.12;
+      };
+      const onLeave = () => {
+        entry.targetTiltX = 0;
+        entry.targetTiltY = 0;
+      };
+      entry.frame.addEventListener('pointermove', onMove, { passive: true });
+      entry.frame.addEventListener('pointerleave', onLeave, { passive: true });
+      pointerHandlers.push({ el: entry.frame, onMove, onLeave });
+    }
+  }
+
+  // Track which frames intersect viewport to pause rAF completely when none are visible
+  let io = null;
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver(
+      (obsEntries) => {
+        for (const obs of obsEntries) {
+          const entry = entries.find((e) => e.frame === obs.target);
+          if (entry) entry.isIntersecting = obs.isIntersecting;
+        }
+        if (hasAnyVisibleFrame() && isTabVisible && !contextLost) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0.01 },
+    );
+    for (const entry of entries) io.observe(entry.frame);
+  } else {
+    for (const entry of entries) entry.isIntersecting = true;
+  }
+
   const onVisibility = () => {
     isTabVisible = !document.hidden;
-    if (isTabVisible && isVisible) startLoop();
+    if (isTabVisible && hasAnyVisibleFrame() && !contextLost) startLoop();
     else stopLoop();
   };
-  const onContextLost = (e) => {
-    e.preventDefault();
+
+  const onContextLost = (ev) => {
+    ev.preventDefault();
     contextLost = true;
     stopLoop();
-    if (stage) stage.classList.add('is-fallback');
+    canvas.classList.remove('is-webgl-active');
+    if (root) root.classList.remove('is-webgl-active');
+    setFramesFallback(
+      entries.map((e) => e.frame),
+      true,
+    );
   };
+
   const onContextRestored = () => {
     contextLost = false;
-    if (stage) stage.classList.remove('is-fallback');
+    canvas.classList.add('is-webgl-active');
+    if (root) root.classList.add('is-webgl-active');
+    setFramesFallback(
+      entries.map((e) => e.frame),
+      false,
+    );
+    resize();
     startLoop();
   };
 
   window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
   document.addEventListener('visibilitychange', onVisibility);
   canvas.addEventListener('webglcontextlost', onContextLost, false);
   canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
-  let stageObserver = null;
-  if ('IntersectionObserver' in window && (stage || canvas)) {
-    stageObserver = new IntersectionObserver(
-      (obsEntries) => {
-        isVisible = obsEntries[0] ? obsEntries[0].isIntersecting : true;
-        if (isVisible && isTabVisible) startLoop();
-        else stopLoop();
-      },
-      { rootMargin: '80px 0px', threshold: 0.01 },
-    );
-    stageObserver.observe(stage || canvas);
-  }
-
-  // Observe `[data-service-section]` elements to switch models automatically on scroll
-  let sectionObserver = null;
-  const sectionList =
-    sections && sections.length
-      ? Array.from(sections)
-      : Array.from(document.querySelectorAll('[data-service-section]'));
-
-  if ('IntersectionObserver' in window && sectionList.length > 0) {
-    sectionObserver = new IntersectionObserver(
-      (obsEntries) => {
-        let best = null;
-        for (const entry of obsEntries) {
-          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
-            best = entry;
-          }
-        }
-        if (best) {
-          const key = best.target.getAttribute('data-service-section') || best.target.id;
-          setActiveService(key);
-        }
-      },
-      { rootMargin: '-32% 0px -32% 0px', threshold: [0.1, 0.35, 0.65] },
-    );
-    for (const sec of sectionList) sectionObserver.observe(sec);
-  }
-
   resize();
+  // Kick off initial render cleanly for currently visible frames
+  renderFrame(0.016);
   startLoop();
 
   return {
-    setService: setActiveService,
-    setActiveService,
     destroy() {
       if (disposed) return;
       disposed = true;
       stopLoop();
 
       window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
 
-      if (stageObserver) stageObserver.disconnect();
-      if (sectionObserver) sectionObserver.disconnect();
-
-      for (const k of SERVICE_KEYS) {
-        entries[k].model.dispose();
-        entries[k].dispose();
+      for (const h of pointerHandlers) {
+        h.el.removeEventListener('pointermove', h.onMove);
+        h.el.removeEventListener('pointerleave', h.onLeave);
       }
+
+      if (io) {
+        io.disconnect();
+        io = null;
+      }
+
+      for (const entry of entries) {
+        entry.model.dispose();
+      }
+      for (const g of shadowGeos) g.dispose();
       palette.dispose();
       envRT.dispose();
       pmrem.dispose();
