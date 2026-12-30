@@ -328,6 +328,8 @@
 
 /* Site Footer — Grounded Carbon Black Architectural Base */
 .site-footer {
+  position: relative;
+  z-index: 20;
   background-color: var(--color-carbon);
   color: var(--color-on-dark);
   border-top: 1px solid var(--color-dark-border);
@@ -460,32 +462,28 @@
   color: var(--color-white);
 }
 
-/* Creator Credit — Preserving LUANA.png exact aspect ratio cleanly on dark surface */
-.footer-creator {
+/* Editorial Footer Credit — Understated Typographic Signature */
+.footer-credit {
   display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: var(--fs-xs);
-  color: var(--color-on-dark-subtle);
-  text-decoration: none;
-  min-height: 32px;
-  transition: color var(--duration-fast) ease;
+  align-items: baseline;
+  gap: 0.36rem;
+  margin: 0;
+  font-size: clamp(0.76rem, 0.72rem + 0.12vw, 0.84rem);
+  letter-spacing: 0.02em;
+  line-height: 1.4;
 }
 
-.footer-creator:hover {
-  color: var(--color-white);
+.footer-credit-prefix {
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: #9BA5B6;
 }
 
-.footer-creator img {
-  height: 14px;
-  width: auto;
-  object-fit: contain;
-  display: block;
-  filter: brightness(0) invert(1);
-  opacity: 0.78;
-  transition: opacity var(--duration-fast) ease;
-}
-
-.footer-creator:hover img {
-  opacity: 1;
+.footer-credit-name {
+  font-family: var(--font-signature);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.18em;
+  letter-spacing: 0.015em;
+  color: #E8EDF5;
 }

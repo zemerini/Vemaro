@@ -28,7 +28,6 @@ function copyIonosRuntime() {
         'jobs.json',
         'vemaro-admin-portal.php',
         'Bilder/Logo.png',
-        'Bilder/LUANA.png',
         '.htaccess',
         '.user.ini',
         'storage/.htaccess',

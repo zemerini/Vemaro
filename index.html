@@ -133,48 +133,28 @@
         </div>
       </div>
 
-      <nav class="chapter-rail" aria-label="Kapitelnavigation">
-        <span class="chapter-progress-track" aria-hidden="true">
-          <span class="chapter-progress-bar" id="chapterProgress"></span>
-        </span>
-        <ol class="chapter-rail-list">
-          <li>
-            <button type="button" class="chapter-rail-btn is-active" data-chapter-jump="1" aria-current="step">
-              <span class="chapter-rail-index">01</span>
-              <span class="chapter-rail-label">Übersicht</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="chapter-rail-btn" data-chapter-jump="2">
-              <span class="chapter-rail-index">02</span>
-              <span class="chapter-rail-label">Kassenkräfte</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="chapter-rail-btn" data-chapter-jump="3">
-              <span class="chapter-rail-index">03</span>
-              <span class="chapter-rail-label">Warenverräumung</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="chapter-rail-btn" data-chapter-jump="4">
-              <span class="chapter-rail-index">04</span>
-              <span class="chapter-rail-label">Lagerhelfer</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="chapter-rail-btn" data-chapter-jump="5">
-              <span class="chapter-rail-index">05</span>
-              <span class="chapter-rail-label">Reinigungskräfte</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="chapter-rail-btn" data-chapter-jump="6">
-              <span class="chapter-rail-index">06</span>
-              <span class="chapter-rail-label">Kontakt</span>
-            </button>
-          </li>
+      <nav class="story-timeline" id="storyTimeline" aria-label="Leistungsbereiche im Überblick">
+        <div class="story-timeline-track" aria-hidden="true">
+          <span class="story-timeline-fill" id="timelineFill"></span>
+        </div>
+        <ol class="story-timeline-list">
+          <li><button type="button" class="story-timeline-item" data-timeline-target="2" data-chapter-jump="2"><span class="story-timeline-dot" aria-hidden="true"></span><span class="story-timeline-num">01</span><span class="story-timeline-name">Kassenkräfte</span></button></li>
+          <li><button type="button" class="story-timeline-item" data-timeline-target="3" data-chapter-jump="3"><span class="story-timeline-dot" aria-hidden="true"></span><span class="story-timeline-num">02</span><span class="story-timeline-name">Warenverräumung</span></button></li>
+          <li><button type="button" class="story-timeline-item" data-timeline-target="4" data-chapter-jump="4"><span class="story-timeline-dot" aria-hidden="true"></span><span class="story-timeline-num">03</span><span class="story-timeline-name">Lagerhelfer</span></button></li>
+          <li><button type="button" class="story-timeline-item" data-timeline-target="5" data-chapter-jump="5"><span class="story-timeline-dot" aria-hidden="true"></span><span class="story-timeline-num">04</span><span class="story-timeline-name">Reinigungskräfte</span></button></li>
         </ol>
+      </nav>
+
+      <nav class="story-mobile-timeline" id="storyMobileTimeline" aria-label="Leistungsbereiche">
+        <div class="story-mobile-track" aria-hidden="true">
+          <span class="story-mobile-fill" id="mobileTimelineFill"></span>
+        </div>
+        <div class="story-mobile-items">
+          <button type="button" class="story-mobile-btn" data-chapter-jump="2"><span>01</span><em>Kassenkräfte</em></button>
+          <button type="button" class="story-mobile-btn" data-chapter-jump="3"><span>02</span><em>Warenverräumung</em></button>
+          <button type="button" class="story-mobile-btn" data-chapter-jump="4"><span>03</span><em>Lagerhelfer</em></button>
+          <button type="button" class="story-mobile-btn" data-chapter-jump="5"><span>04</span><em>Reinigungskräfte</em></button>
+        </div>
       </nav>
 
       <div class="story-chapters">
@@ -292,29 +272,138 @@
     </div>
 
     <!-- Kurzprofil / Mehrwert für Unternehmen -->
-    <section class="editorial-split section" aria-labelledby="editorial-heading">
-      <div class="container editorial-split-grid">
-        <div class="editorial-split-intro">
-          <p class="eyebrow">Für Unternehmen</p>
-          <h2 id="editorial-heading">Klare Abstimmung statt langer Umwege.</h2>
-          <p>
-            Ob kurzfristiger Engpass oder planbarer Einsatz im laufenden Betrieb: Wir stimmen Ihren Personalbedarf direkt mit Ihnen ab und konzentrieren uns auf die Bereiche, in denen wir zuhause sind.
-          </p>
+    <section class="company-section section" id="fuer-unternehmen" aria-labelledby="company-heading">
+      <div class="container">
+        <div class="company-header">
+          <div class="company-header-title">
+            <p class="eyebrow">Für Unternehmen</p>
+            <h2 id="company-heading">Klare Abstimmung statt langer Umwege.</h2>
+          </div>
+          <div class="company-header-lead">
+            <p>
+              Ob kurzfristiger Engpass oder planbarer Einsatz im laufenden Betrieb: Wir stimmen Ihren Personalbedarf direkt mit Ihnen ab und konzentrieren uns auf die Bereiche, in denen wir zuhause sind.
+            </p>
+            <div class="company-cta-row">
+              <a href="kontakt.html" class="btn btn-primary">Personal anfragen</a>
+              <a href="tel:+4915218410723" class="company-phone-link" aria-label="Telefonisch anfragen: 0152 18410723">0152 18410723</a>
+            </div>
+          </div>
         </div>
-        <ul class="editorial-points">
-          <li class="editorial-point">
-            <h3>Kurzfristige Engpässe &amp; planbarer Einsatz</h3>
-            <p>Unterstützung für einzelne Schichten, Stoßzeiten oder wiederkehrende Einsätze im Einzelhandel, Lager und in der Reinigung.</p>
-          </li>
-          <li class="editorial-point">
-            <h3>Direkte Kommunikation</h3>
-            <p>Sie sprechen direkt mit den Ansprechpartnern von Vemaro in Bremen — per Telefon, E-Mail oder Kontaktformular.</p>
-          </li>
-          <li class="editorial-point">
-            <h3>Regional in Bremen</h3>
-            <p>Unser Schwerpunkt liegt auf Bremen und Umgebung, unter anderem in Bremen-Mitte, Bremen-Nord, Huchting, Hemelingen und Findorff.</p>
-          </li>
-        </ul>
+
+        <div class="company-body">
+          <figure class="company-visual" data-company-reveal>
+            <svg class="company-schematic" viewBox="0 0 460 340" width="460" height="340" role="img" aria-labelledby="company-schematic-title company-schematic-desc" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <title id="company-schematic-title">Vier koordinierte Einsatzbereiche ab Bremen</title>
+              <desc id="company-schematic-desc">Schematische Übersicht der Bereiche Kasse, Warenverräumung, Lager und Reinigung mit zentraler Koordination über den Standort Goosestraße 71 in Bremen.</desc>
+
+              <!-- Feines Architekturraster -->
+              <g stroke="#E3E9F2" stroke-width="0.75">
+                <line x1="20" y1="60" x2="440" y2="60" />
+                <line x1="20" y1="115" x2="440" y2="115" />
+                <line x1="20" y1="170" x2="440" y2="170" />
+                <line x1="20" y1="225" x2="440" y2="225" />
+                <line x1="20" y1="280" x2="440" y2="280" />
+                <line x1="104" y1="20" x2="104" y2="320" />
+                <line x1="230" y1="20" x2="230" y2="320" />
+                <line x1="356" y1="20" x2="356" y2="320" />
+              </g>
+
+              <!-- Passmarken -->
+              <g stroke="#BDC8D8" stroke-width="1">
+                <path d="M12 22V12H22" />
+                <path d="M448 22V12H438" />
+                <path d="M12 318V328H22" />
+                <path d="M448 318V328H438" />
+              </g>
+
+              <!-- Koordinationsring -->
+              <circle cx="230" cy="170" r="88" stroke="#D5DFEC" stroke-width="1" stroke-dasharray="3 5" />
+
+              <!-- Orthogonale Verbindungslinien -->
+              <g stroke="#92A5C4" stroke-width="1.25">
+                <path d="M104 90V154H164" />
+                <path d="M356 90V154H296" />
+                <path d="M104 250V186H164" />
+                <path d="M356 250V186H296" />
+              </g>
+
+              <!-- Anschlusspunkte -->
+              <g fill="#245BFF">
+                <circle cx="164" cy="154" r="3.5" />
+                <circle cx="296" cy="154" r="3.5" />
+                <circle cx="164" cy="186" r="3.5" />
+                <circle cx="296" cy="186" r="3.5" />
+              </g>
+
+              <!-- Zone 01: Kasse -->
+              <g>
+                <rect x="26" y="28" width="156" height="62" rx="6" fill="#FFFFFF" stroke="#C9D4E3" stroke-width="1" />
+                <rect x="42" y="44" width="6" height="6" rx="1" fill="#245BFF" />
+                <text x="55" y="51" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="10" font-weight="500" fill="#4A5362">01</text>
+                <text x="42" y="73" font-family="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#12151B">Kasse</text>
+              </g>
+
+              <!-- Zone 02: Warenverräumung -->
+              <g>
+                <rect x="278" y="28" width="156" height="62" rx="6" fill="#FFFFFF" stroke="#C9D4E3" stroke-width="1" />
+                <rect x="294" y="44" width="6" height="6" rx="1" fill="#245BFF" />
+                <text x="307" y="51" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="10" font-weight="500" fill="#4A5362">02</text>
+                <text x="294" y="73" font-family="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#12151B">Warenverräumung</text>
+              </g>
+
+              <!-- Zone 03: Lager -->
+              <g>
+                <rect x="26" y="250" width="156" height="62" rx="6" fill="#FFFFFF" stroke="#C9D4E3" stroke-width="1" />
+                <rect x="42" y="266" width="6" height="6" rx="1" fill="#245BFF" />
+                <text x="55" y="273" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="10" font-weight="500" fill="#4A5362">03</text>
+                <text x="42" y="295" font-family="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#12151B">Lager</text>
+              </g>
+
+              <!-- Zone 04: Reinigung -->
+              <g>
+                <rect x="278" y="250" width="156" height="62" rx="6" fill="#FFFFFF" stroke="#C9D4E3" stroke-width="1" />
+                <rect x="294" y="266" width="6" height="6" rx="1" fill="#245BFF" />
+                <text x="307" y="273" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="10" font-weight="500" fill="#4A5362">04</text>
+                <text x="294" y="295" font-family="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#12151B">Reinigung</text>
+              </g>
+
+              <!-- Zentraler Standort Bremen -->
+              <g>
+                <rect x="164" y="138" width="132" height="64" rx="8" fill="#FFFFFF" stroke="#245BFF" stroke-width="1.5" />
+                <text x="230" y="166" text-anchor="middle" font-family="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif" font-size="14" font-weight="650" fill="#12151B">Bremen</text>
+                <text x="230" y="185" text-anchor="middle" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#4A5362">Goosestraße 71</text>
+              </g>
+            </svg>
+            <figcaption class="company-visual-caption">
+              <span>Einsatzkoordination</span>
+              <span>Bremen &amp; Umgebung</span>
+            </figcaption>
+          </figure>
+
+          <ol class="company-pillars">
+            <li class="company-pillar" data-company-reveal>
+              <span class="company-pillar-index">01</span>
+              <div class="company-pillar-content">
+                <h3>Kurzfristige Engpässe &amp; planbarer Einsatz</h3>
+                <p>Unterstützung für einzelne Schichten, Stoßzeiten oder wiederkehrende Einsätze im Einzelhandel, Lager und in der Reinigung.</p>
+              </div>
+            </li>
+            <li class="company-pillar" data-company-reveal>
+              <span class="company-pillar-index">02</span>
+              <div class="company-pillar-content">
+                <h3>Direkte Kommunikation</h3>
+                <p>Sie sprechen direkt mit den Ansprechpartnern von Vemaro in Bremen — per Telefon, E-Mail oder Kontaktformular.</p>
+              </div>
+            </li>
+            <li class="company-pillar" data-company-reveal>
+              <span class="company-pillar-index">03</span>
+              <div class="company-pillar-content">
+                <h3>Regional in Bremen</h3>
+                <p>Unser Schwerpunkt liegt auf Bremen und Umgebung, unter anderem in Bremen-Mitte, Bremen-Nord, Huchting, Hemelingen und Findorff.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
 
@@ -458,10 +547,10 @@
         <a href="impressum.html">Impressum</a>
         <a href="datenschutz.html">Datenschutz</a>
       </div>
-      <div class="footer-creator">
-        <span>Website by</span>
-        <img src="Bilder/LUANA.png" alt="LUANA" width="88" height="24" loading="lazy">
-      </div>
+      <p class="footer-credit">
+        <span class="footer-credit-prefix">Website by</span>
+        <span class="footer-credit-name">Leard Mucolli</span>
+      </p>
     </div>
   </footer>
 </body>

@@ -301,110 +301,7 @@
   gap: var(--space-3);
 }
 
-/* Chapter Rail Markup Alignment */
-.chapter-progress-track {
-  position: relative;
-  display: block;
-  width: 2px;
-  height: 76px;
-  background-color: var(--color-border-strong);
-  margin-right: 11px;
-  margin-bottom: var(--space-2);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.chapter-progress-bar {
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-blue);
-  transform-origin: top center;
-  transform: scaleY(0.166);
-}
-
-.chapter-rail-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.25rem;
-}
-
-.chapter-rail-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 28px;
-  padding: 0.15rem 0.25rem;
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-slate-strong);
-  border-radius: var(--radius-xs);
-  transition: color var(--duration-fast) ease;
-}
-
-.chapter-rail-index {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.65;
-}
-
-/* Ensure chapter rail is visible on wide desktops inside story-shell */
-@media (min-width: 1180px) {
-  .story-shell .chapter-rail {
-    opacity: 0.92;
-    pointer-events: auto;
-  }
-}
-
 /* Home Post-Storyboard Sections */
-.editorial-split-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(2rem, 5vw, 5rem);
-  align-items: start;
-}
-
-@media (min-width: 920px) {
-  .editorial-split-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-}
-
-.editorial-split-intro {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.editorial-points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--color-border-strong);
-}
-
-.editorial-point {
-  display: grid;
-  gap: var(--space-2);
-  padding-block: var(--space-5);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.editorial-point h3 {
-  font-size: 1.2rem;
-}
-
-.editorial-point p {
-  color: var(--color-slate-strong);
-  max-width: 58ch;
-}
-
 .process-steps {
   list-style: none;
   margin: 0;
@@ -583,10 +480,6 @@
   gap: 0.55rem;
   color: var(--color-slate-strong);
   line-height: 1.55;
-}
-
-.services-stage-col {
-  min-width: 0;
 }
 
 /* About Page Alignment */

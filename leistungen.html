@@ -98,10 +98,12 @@
       </div>
     </section>
 
-    <section class="section services-section">
-      <div class="container services-layout">
-        <div class="services-list">
-          <section class="service-block is-active" id="kassenkraefte" data-service-section="kassenkraefte" aria-labelledby="heading-kasse">
+    <section class="section services-section" id="servicesShowcaseRoot">
+      <canvas id="services-shared-canvas" class="services-shared-canvas" aria-hidden="true"></canvas>
+
+      <section class="service-showcase" id="kassenkraefte" data-service-section="kassenkraefte" aria-labelledby="heading-kasse">
+        <div class="container service-showcase-grid">
+          <div class="service-showcase-copy">
             <p class="eyebrow">01 / Bereich</p>
             <h2 id="heading-kasse">Kassenkräfte</h2>
             <p>
@@ -114,13 +116,23 @@
               <li>Unterstützung bei Kundenfragen und Reklamationen</li>
               <li>Ordnung und Sauberkeit im Kassenbereich</li>
             </ul>
-            <figure class="service-visual-fallback">
-              <img src="brand/illustrations/service-kasse.svg" alt="Illustration eines Kassenarbeitsplatzes" width="640" height="480" fetchpriority="high" loading="eager">
-            </figure>
             <a href="kontakt.html?service=kassenkraefte" class="btn btn-primary">Kassenkräfte anfragen</a>
-          </section>
+          </div>
+          <div class="service-3d-shell">
+            <div class="service-3d-frame is-fallback" data-service-scene="kassenkraefte">
+              <div class="service-3d-backdrop" aria-hidden="true"></div>
+              <figure class="service-3d-fallback">
+                <img src="brand/illustrations/service-kasse.svg" alt="Illustration eines Kassenarbeitsplatzes" width="640" height="480" fetchpriority="high" loading="eager">
+              </figure>
+            </div>
+            <span class="service-3d-caption" aria-hidden="true">01 · Kassenbereich</span>
+          </div>
+        </div>
+      </section>
 
-          <section class="service-block" id="warenverraeumung" data-service-section="warenverraeumung" aria-labelledby="heading-waren">
+      <section class="service-showcase service-showcase--reverse" id="warenverraeumung" data-service-section="warenverraeumung" aria-labelledby="heading-waren">
+        <div class="container service-showcase-grid">
+          <div class="service-showcase-copy">
             <p class="eyebrow">02 / Bereich</p>
             <h2 id="heading-waren">Warenverräumung</h2>
             <p>
@@ -133,13 +145,23 @@
               <li>Aussortieren nicht mehr verkaufsfähiger Artikel</li>
               <li>Unterstützung von Kundinnen und Kunden bei Fragen auf der Fläche</li>
             </ul>
-            <figure class="service-visual-fallback">
-              <img src="brand/illustrations/service-waren.svg" alt="Illustration von Regalen in der Warenverräumung" width="640" height="480" loading="lazy">
-            </figure>
             <a href="kontakt.html?service=warenverraeumung" class="btn btn-primary">Warenverräumung anfragen</a>
-          </section>
+          </div>
+          <div class="service-3d-shell">
+            <div class="service-3d-frame is-fallback" data-service-scene="warenverraeumung">
+              <div class="service-3d-backdrop" aria-hidden="true"></div>
+              <figure class="service-3d-fallback">
+                <img src="brand/illustrations/service-waren.svg" alt="Illustration von Regalen in der Warenverräumung" width="640" height="480" loading="lazy">
+              </figure>
+            </div>
+            <span class="service-3d-caption" aria-hidden="true">02 · Verkaufsfläche</span>
+          </div>
+        </div>
+      </section>
 
-          <section class="service-block" id="lagerhelfer" data-service-section="lagerhelfer" aria-labelledby="heading-lager">
+      <section class="service-showcase" id="lagerhelfer" data-service-section="lagerhelfer" aria-labelledby="heading-lager">
+        <div class="container service-showcase-grid">
+          <div class="service-showcase-copy">
             <p class="eyebrow">03 / Bereich</p>
             <h2 id="heading-lager">Lagerhelfer</h2>
             <p>
@@ -153,13 +175,23 @@
               <li>Unterstützung bei Bestandskontrollen und Inventuren</li>
               <li>Ordnung und Sauberkeit im Lagerbereich</li>
             </ul>
-            <figure class="service-visual-fallback">
-              <img src="brand/illustrations/service-lager.svg" alt="Illustration eines geordneten Lagerbereichs" width="640" height="480" loading="lazy">
-            </figure>
             <a href="kontakt.html?service=lagerhelfer" class="btn btn-primary">Lagerhelfer anfragen</a>
-          </section>
+          </div>
+          <div class="service-3d-shell">
+            <div class="service-3d-frame is-fallback" data-service-scene="lagerhelfer">
+              <div class="service-3d-backdrop" aria-hidden="true"></div>
+              <figure class="service-3d-fallback">
+                <img src="brand/illustrations/service-lager.svg" alt="Illustration eines geordneten Lagerbereichs" width="640" height="480" loading="lazy">
+              </figure>
+            </div>
+            <span class="service-3d-caption" aria-hidden="true">03 · Lagerlogistik</span>
+          </div>
+        </div>
+      </section>
 
-          <section class="service-block" id="reinigungskraefte" data-service-section="reinigungskraefte" aria-labelledby="heading-reinigung">
+      <section class="service-showcase service-showcase--reverse" id="reinigungskraefte" data-service-section="reinigungskraefte" aria-labelledby="heading-reinigung">
+        <div class="container service-showcase-grid">
+          <div class="service-showcase-copy">
             <p class="eyebrow">04 / Bereich</p>
             <h2 id="heading-reinigung">Reinigungskräfte</h2>
             <p>
@@ -171,19 +203,19 @@
               <li>Sorgfältiger Umgang mit Oberflächen und Arbeitsmitteln</li>
               <li>Einsatzzeiten nach Abstimmung mit Ihrem Betrieb</li>
             </ul>
-            <figure class="service-visual-fallback">
-              <img src="brand/illustrations/service-reinigung.svg" alt="Illustration zum Arbeitsbereich Reinigung" width="640" height="480" loading="lazy">
-            </figure>
             <a href="kontakt.html?service=reinigungskraefte" class="btn btn-primary">Reinigungskräfte anfragen</a>
-          </section>
-        </div>
-
-        <aside class="services-stage-col" aria-hidden="true">
-          <div class="services-stage" id="servicesStage">
-            <canvas id="services-canvas"></canvas>
           </div>
-        </aside>
-      </div>
+          <div class="service-3d-shell">
+            <div class="service-3d-frame is-fallback" data-service-scene="reinigungskraefte">
+              <div class="service-3d-backdrop" aria-hidden="true"></div>
+              <figure class="service-3d-fallback">
+                <img src="brand/illustrations/service-reinigung.svg" alt="Illustration zum Arbeitsbereich Reinigung" width="640" height="480" loading="lazy">
+              </figure>
+            </div>
+            <span class="service-3d-caption" aria-hidden="true">04 · Flächenreinigung</span>
+          </div>
+        </div>
+      </section>
     </section>
 
     <section class="conversion-band" aria-labelledby="services-conversion-heading">
@@ -248,10 +280,10 @@
         <a href="impressum.html">Impressum</a>
         <a href="datenschutz.html">Datenschutz</a>
       </div>
-      <div class="footer-creator">
-        <span>Website by</span>
-        <img src="Bilder/LUANA.png" alt="LUANA" width="88" height="24" loading="lazy">
-      </div>
+      <p class="footer-credit">
+        <span class="footer-credit-prefix">Website by</span>
+        <span class="footer-credit-name">Leard Mucolli</span>
+      </p>
     </div>
   </footer>
 </body>
