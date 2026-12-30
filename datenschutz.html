@@ -1,203 +1,287 @@
-<!--
-  Vemaro – Datenschutzerklärung
-  Autor: Leard Mucolli
--->
 <!DOCTYPE html>
 <html lang="de">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Datenschutz – Vemaro</title>
-    <meta name="description"
-        content="Datenschutzerklärung von Vemaro – Informationen zum Umgang mit Ihren personenbezogenen Daten.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="Bilder/Logo.png">
-    <link rel="prefetch" href="index.html">
-    <link rel="prefetch" href="leistungen.html">
-    <link rel="prefetch" href="karriere.html">
-    <link rel="prefetch" href="ueber-uns.html">
-    <link rel="prefetch" href="kontakt.html">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAFAFA">
+  <title>Datenschutzerklärung | Vemaro GbR</title>
+  <meta name="description" content="Datenschutzerklärung der Vemaro GbR – Informationen zum Umgang mit personenbezogenen Daten auf dieser Website.">
+  <link rel="canonical" href="https://vemaro.de/datenschutz.html">
+  <link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
+  <link rel="icon" type="image/png" href="Bilder/Logo.png">
+  <script type="module" src="./src/js/main.js"></script>
 </head>
 
 <body data-page="privacy">
+  <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
-    <!-- Animierter Mesh-Hintergrund -->
-    <div class="mesh-bg" aria-hidden="true">
-        <div class="mesh-blob blob-1"></div>
-        <div class="mesh-blob blob-2"></div>
-        <div class="mesh-blob blob-3"></div>
-        <div class="mesh-blob blob-4"></div>
-        <div class="mesh-blob blob-5"></div>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner container">
+      <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+        <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="nav-link">Leistungen</a></li>
+          <li><a href="karriere.html" class="nav-link">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="nav-link">Über uns</a></li>
+          <li><a href="kontakt.html" class="nav-link">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="kontakt.html" class="btn btn-primary header-cta">Personal anfragen</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Navigation -->
-    <header>
-        <nav class="glass-nav" id="navbar" aria-label="Hauptnavigation">
-            <div class="nav-container">
-                <a href="index.html" class="nav-logo" aria-label="Vemaro Startseite">
-                    <img src="Bilder/Logo.png" alt="Vemaro Logo" class="nav-logo-img" width="120" height="48">
-                </a>
-                <ul class="nav-links" id="navLinks" role="menubar">
-                    <li role="none"><a href="index.html" class="nav-link" role="menuitem">Startseite</a></li>
-                    <li role="none"><a href="leistungen.html" class="nav-link" role="menuitem">Leistungen</a></li>
-                    <li role="none"><a href="karriere.html" class="nav-link" role="menuitem">Karriere</a></li>
-                    <li role="none"><a href="ueber-uns.html" class="nav-link" role="menuitem">Über uns</a></li>
-                    <li role="none"><a href="kontakt.html" class="nav-link" role="menuitem">Kontakt</a></li>
-                </ul>
-                <a href="kontakt.html" class="nav-cta">Jetzt anfragen</a>
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Menü öffnen" aria-expanded="false">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <main>
-        <!-- Datenschutz-Bereich -->
-        <section class="section" id="datenschutz" style="padding-top: 140px;">
-            <div class="section-container">
-                <div class="section-header">
-                    <span class="section-tag">Rechtliches</span>
-                    <h1 class="section-title">Datenschutzerklärung</h1>
-                </div>
-
-                <article class="glass-card about-card" style="display: block; padding: 48px;">
-                    <div class="card-shine"></div>
-                    <div class="about-content">
-                        <p style="margin-bottom: 24px; font-size: 0.9rem; font-weight: 500;">Stand: 05.03.2026</p>
-
-                        <h3 style="margin-bottom: 16px;">1. Verantwortlicher</h3>
-                        <p><strong>Vemaro GbR</strong><br>
-                            Akkaash Sivanatham &amp; Jazem Jahan<br>
-                            Goosestraße 71<br>
-                            28237 Bremen<br>
-                            Deutschland<br>
-                            Telefon: <a href="tel:+4915218410723">0152 18410723</a><br>
-                            E-Mail: <a href="mailto:info@vemaro.de">info@vemaro.de</a></p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">2. Allgemeine Hinweise</h3>
-                        <p>Der Schutz Ihrer persönlichen Daten ist uns wichtig. Personenbezogene Daten sind alle Daten, mit
-                            denen Sie persönlich identifiziert werden können. Diese Datenschutzerklärung erklärt, welche
-                            Daten wir erheben und wofür wir sie nutzen.</p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">3. Hosting</h3>
-                        <p>Unsere Website wird bei folgendem Anbieter gehostet:</p>
-                        <p><strong>IONOS SE</strong><br>
-                            Elgendorfer Str. 57<br>
-                            56410 Montabaur<br>
-                            Deutschland</p>
-                        <p>IONOS verarbeitet personenbezogene Daten im Rahmen der Bereitstellung der Website (z. B.
-                            IP-Adressen in Server-Logfiles). Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung
-                            gemäß Art. 28 DSGVO.</p>
-                        <p>Weitere Informationen finden Sie in der Datenschutzerklärung von IONOS:<br>
-                            <a href="https://www.ionos.de/terms-gtc/datenschutzerklaerung/" target="_blank"
-                                rel="noopener noreferrer">https://www.ionos.de/terms-gtc/datenschutzerklaerung/</a></p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">4. Zugriffsdaten / Server-Logfiles</h3>
-                        <p>Beim Besuch unserer Website werden automatisch Informationen durch den Webserver erfasst und in
-                            sogenannten Server-Logfiles gespeichert. Dazu gehören beispielsweise:</p>
-                        <ul style="margin-left: 20px; margin-bottom: 16px; list-style-type: disc;">
-                            <li>IP-Adresse</li>
-                            <li>Datum und Uhrzeit der Anfrage</li>
-                            <li>aufgerufene Seite</li>
-                            <li>Browsertyp und Browserversion</li>
-                            <li>verwendetes Betriebssystem</li>
-                            <li>Referrer-URL</li>
-                        </ul>
-                        <p>Diese Daten werden verarbeitet, um den sicheren und stabilen Betrieb der Website zu
-                            gewährleisten.</p>
-                        <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse).</p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">5. Kontaktaufnahme</h3>
-                        <p>Wenn Sie uns per E-Mail oder Telefon kontaktieren, werden die von Ihnen übermittelten Daten (z.
-                            B. Name, E-Mail-Adresse, Telefonnummer und Inhalt der Anfrage) verarbeitet, um Ihre Anfrage zu
-                            bearbeiten.</p>
-                        <p><strong>Rechtsgrundlage:</strong><br>
-                            Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen)<br>
-                            Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an Kommunikation)</p>
-                        <p>Die Daten werden gelöscht, sobald sie für den Zweck ihrer Verarbeitung nicht mehr erforderlich
-                            sind und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">6. Cookies</h3>
-                        <p>Unsere Website kann Cookies verwenden. Cookies sind kleine Textdateien, die auf Ihrem Endgerät
-                            gespeichert werden.</p>
-                        <p>Technisch notwendige Cookies können eingesetzt werden, um grundlegende Funktionen der Website
-                            bereitzustellen.</p>
-                        <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO.</p>
-                        <p>Sie können Ihren Browser so einstellen, dass Sie über das Setzen von Cookies informiert werden
-                            und Cookies nur im Einzelfall erlauben oder generell ausschließen.</p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">7. Social Media</h3>
-                        <p>Unsere Website kann Links zu unseren Profilen in sozialen Netzwerken enthalten. Wenn Sie diese
-                            Links anklicken, verlassen Sie unsere Website und gelangen zu der jeweiligen Plattform.</p>
-                        <p>Für die Verarbeitung Ihrer Daten auf diesen Plattformen ist der jeweilige Anbieter
-                            verantwortlich.</p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">8. SSL-/TLS-Verschlüsselung</h3>
-                        <p>Unsere Website nutzt aus Sicherheitsgründen eine SSL-/TLS-Verschlüsselung (HTTPS). Dadurch werden
-                            Daten, die Sie an uns übermitteln, vor dem Zugriff Dritter geschützt.</p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">9. Rechte der betroffenen Personen</h3>
-                        <p>Sie haben folgende Rechte gemäß DSGVO:</p>
-                        <ul style="margin-left: 20px; margin-bottom: 16px; list-style-type: disc;">
-                            <li>Recht auf Auskunft (Art. 15 DSGVO)</li>
-                            <li>Recht auf Berichtigung (Art. 16 DSGVO)</li>
-                            <li>Recht auf Löschung (Art. 17 DSGVO)</li>
-                            <li>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
-                            <li>Recht auf Datenübertragbarkeit (Art. 20 DSGVO)</li>
-                            <li>Recht auf Widerspruch gegen die Verarbeitung (Art. 21 DSGVO)</li>
-                            <li>Recht auf Widerruf erteilter Einwilligungen (Art. 7 Abs. 3 DSGVO)</li>
-                        </ul>
-                        <p>Zur Ausübung Ihrer Rechte können Sie uns jederzeit unter <a
-                                href="mailto:info@vemaro.de">info@vemaro.de</a> kontaktieren.</p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">10. Beschwerderecht bei einer Aufsichtsbehörde</h3>
-                        <p>Sie haben das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren, wenn Sie der
-                            Ansicht sind, dass die Verarbeitung Ihrer personenbezogenen Daten gegen die DSGVO verstößt.</p>
-
-                        <h3 style="margin-top: 32px; margin-bottom: 16px;">11. Bewerbungen über die Karriere-Seite</h3>
-                        <p>Wenn Sie sich über unser Bewerbungsformular bewerben, verarbeiten wir die von Ihnen angegebenen
-                            Daten (z. B. Name, E-Mail-Adresse, Telefonnummer, Stelle und Nachricht) sowie die hochgeladenen
-                            Unterlagen (Lebenslauf im Format PDF, JPG oder PNG), um Ihre Bewerbung zu prüfen und zu
-                            bearbeiten.</p>
-                        <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) und,
-                            soweit erforderlich, Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an effizienter
-                            Bewerberkommunikation).</p>
-                        <p>Ihre Bewerbungsunterlagen werden auf unserem Server bei IONOS temporär gespeichert und
-                            spätestens nach 30 Tagen gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen
-                            und keine weitergehende Verarbeitung im Rahmen eines konkreten Bewerbungsverfahrens erforderlich
-                            ist.</p>
-                    </div>
-                </article>
-            </div>
-        </section>
-    </main>
-
-    <!-- Fußzeile -->
-    <footer class="glass-footer">
-        <div class="footer-container">
-            <div class="footer-brand">
-                <img src="Bilder/Logo.png" alt="Vemaro" class="footer-logo-img" width="120" height="42">
-            </div>
-            <p class="footer-copy">&copy; 2026 Vemaro. Alle Rechte vorbehalten.</p>
-            <div class="footer-creator">
-                <span>Website by</span>
-                <img src="Bilder/LUANA.png" alt="LUANA" class="footer-creator-logo">
-            </div>
-            <div class="footer-links">
-                <a href="impressum.html">Impressum</a>
-                <a href="datenschutz.html">Datenschutz</a>
-            </div>
+  <dialog id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-header">
+        <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+        </a>
+        <button type="button" class="mobile-close-btn" id="mobileCloseBtn" aria-label="Menü schließen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <nav class="mobile-nav" aria-label="Mobile Hauptnavigation">
+        <ul class="mobile-nav-list">
+          <li><a href="index.html" class="mobile-nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="mobile-nav-link">Leistungen</a></li>
+          <li><a href="karriere.html" class="mobile-nav-link">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="mobile-nav-link">Über uns</a></li>
+          <li><a href="kontakt.html" class="mobile-nav-link">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="mobile-drawer-footer">
+        <a href="kontakt.html" class="btn btn-primary btn-full">Personal anfragen</a>
+        <div class="mobile-drawer-contact">
+          <a href="tel:+4915218410723">0152 18410723</a>
+          <a href="mailto:info@vemaro.de">info@vemaro.de</a>
         </div>
-    </footer>
+      </div>
+    </div>
+  </dialog>
 
-    <script src="script.js"></script>
+  <main id="main-content" tabindex="-1">
+    <section class="page-hero section">
+      <div class="container">
+        <p class="eyebrow">Rechtliches</p>
+        <h1>Datenschutzerklärung</h1>
+        <p class="legal-updated">Stand: 05.03.2026</p>
+      </div>
+    </section>
+
+    <section class="section legal-section">
+      <div class="container legal-layout">
+        <nav class="legal-toc" aria-label="Inhaltsverzeichnis">
+          <h2 class="legal-toc-title">Inhalt</h2>
+          <ol>
+            <li><a href="#verantwortlicher">1. Verantwortlicher</a></li>
+            <li><a href="#allgemein">2. Allgemeine Hinweise</a></li>
+            <li><a href="#hosting">3. Hosting</a></li>
+            <li><a href="#logfiles">4. Zugriffsdaten / Server-Logfiles</a></li>
+            <li><a href="#kontaktaufnahme">5. Kontaktaufnahme</a></li>
+            <li><a href="#cookies">6. Cookies &amp; lokale Einbindung</a></li>
+            <li><a href="#social-media">7. Social Media</a></li>
+            <li><a href="#ssl">8. SSL-/TLS-Verschlüsselung</a></li>
+            <li><a href="#rechte">9. Rechte der betroffenen Personen</a></li>
+            <li><a href="#beschwerde">10. Beschwerderecht</a></li>
+            <li><a href="#bewerbungen">11. Bewerbungen per E-Mail</a></li>
+          </ol>
+        </nav>
+
+        <article class="legal-content">
+          <section id="verantwortlicher">
+            <h2>1. Verantwortlicher</h2>
+            <p>
+              <strong>Vemaro GbR</strong><br>
+              Akkaash Sivanatham &amp; Jazem Jahan<br>
+              Goosestraße 71<br>
+              28237 Bremen<br>
+              Deutschland<br>
+              Telefon: <a href="tel:+4915218410723">0152 18410723</a><br>
+              E-Mail: <a href="mailto:info@vemaro.de">info@vemaro.de</a>
+            </p>
+          </section>
+
+          <section id="allgemein">
+            <h2>2. Allgemeine Hinweise</h2>
+            <p>
+              Der Schutz Ihrer persönlichen Daten ist uns wichtig. Personenbezogene Daten sind alle Daten, mit denen Sie persönlich identifiziert werden können. Diese Datenschutzerklärung erklärt, welche Daten wir erheben und wofür wir sie nutzen.
+            </p>
+          </section>
+
+          <section id="hosting">
+            <h2>3. Hosting</h2>
+            <p>Unsere Website wird bei folgendem Anbieter gehostet:</p>
+            <p>
+              <strong>IONOS SE</strong><br>
+              Elgendorfer Str. 57<br>
+              56410 Montabaur<br>
+              Deutschland
+            </p>
+            <p>
+              IONOS verarbeitet personenbezogene Daten im Rahmen der Bereitstellung der Website (z.&nbsp;B. IP-Adressen in Server-Logfiles). Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung gemäß Art. 28 DSGVO.
+            </p>
+            <p>
+              Weitere Informationen finden Sie in der Datenschutzerklärung von IONOS:<br>
+              <a href="https://www.ionos.de/terms-gtc/datenschutzerklaerung/" target="_blank" rel="noopener noreferrer">https://www.ionos.de/terms-gtc/datenschutzerklaerung/</a>
+            </p>
+          </section>
+
+          <section id="logfiles">
+            <h2>4. Zugriffsdaten / Server-Logfiles</h2>
+            <p>
+              Beim Besuch unserer Website werden automatisch Informationen durch den Webserver erfasst und in sogenannten Server-Logfiles gespeichert. Dazu gehören beispielsweise:
+            </p>
+            <ul>
+              <li>IP-Adresse</li>
+              <li>Datum und Uhrzeit der Anfrage</li>
+              <li>aufgerufene Seite</li>
+              <li>Browsertyp und Browserversion</li>
+              <li>verwendetes Betriebssystem</li>
+              <li>Referrer-URL</li>
+            </ul>
+            <p>Diese Daten werden verarbeitet, um den sicheren und stabilen Betrieb der Website zu gewährleisten.</p>
+            <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse).</p>
+          </section>
+
+          <section id="kontaktaufnahme">
+            <h2>5. Kontaktaufnahme</h2>
+            <p>
+              Wenn Sie uns über das Kontaktformular auf dieser Website, per E-Mail oder telefonisch kontaktieren, werden die von Ihnen übermittelten Daten verarbeitet, um Ihre Anfrage zu bearbeiten. Beim Kontaktformular umfasst dies Ihren Namen, Ihre E-Mail-Adresse, optional Ihre Telefonnummer, die gewählte Leistung, Ihre Nachricht sowie die Bestätigung Ihrer Einwilligung.
+            </p>
+            <p>
+              <strong>Rechtsgrundlage:</strong><br>
+              Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen)<br>
+              Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an Kommunikation)
+            </p>
+            <p>
+              Die Daten werden gelöscht, sobald sie für den Zweck ihrer Verarbeitung nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten bestehen.
+            </p>
+          </section>
+
+          <section id="cookies">
+            <h2>6. Cookies und lokale Einbindung</h2>
+            <p>
+              Diese Website setzt keine Analyse- oder Tracking-Dienste, keine Tracking-Pixel und keine externen Schriftarten-CDNs ein. Verwendete Schriftarten werden lokal vom eigenen Webserver ausgeliefert, sodass beim Aufruf keine Verbindung zu externen Schriftart-Anbietern entsteht.
+            </p>
+            <p>
+              Es werden ausschließlich technisch notwendige Session-Cookies eingesetzt, soweit diese für Sicherheitsfunktionen erforderlich sind (insbesondere zum Schutz des Kontaktformulars vor Missbrauch über CSRF-Token sowie für den geschützten Verwaltungsbereich).
+            </p>
+            <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb der Website).</p>
+            <p>
+              Sie können Ihren Browser so einstellen, dass Sie über das Setzen von Cookies informiert werden und Cookies nur im Einzelfall erlauben oder generell ausschließen. Bei Deaktivierung technisch notwendiger Cookies kann die Funktion des Kontaktformulars eingeschränkt sein.
+            </p>
+          </section>
+
+          <section id="social-media">
+            <h2>7. Social Media</h2>
+            <p>
+              Unsere Website kann Links zu unseren Profilen in sozialen Netzwerken enthalten. Wenn Sie diese Links anklicken, verlassen Sie unsere Website und gelangen zu der jeweiligen Plattform.
+            </p>
+            <p>Für die Verarbeitung Ihrer Daten auf diesen Plattformen ist der jeweilige Anbieter verantwortlich.</p>
+          </section>
+
+          <section id="ssl">
+            <h2>8. SSL-/TLS-Verschlüsselung</h2>
+            <p>
+              Unsere Website nutzt aus Sicherheitsgründen eine SSL-/TLS-Verschlüsselung (HTTPS). Dadurch werden Daten, die Sie an uns übermitteln, vor dem Zugriff Dritter geschützt.
+            </p>
+          </section>
+
+          <section id="rechte">
+            <h2>9. Rechte der betroffenen Personen</h2>
+            <p>Sie haben folgende Rechte gemäß DSGVO:</p>
+            <ul>
+              <li>Recht auf Auskunft (Art. 15 DSGVO)</li>
+              <li>Recht auf Berichtigung (Art. 16 DSGVO)</li>
+              <li>Recht auf Löschung (Art. 17 DSGVO)</li>
+              <li>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
+              <li>Recht auf Datenübertragbarkeit (Art. 20 DSGVO)</li>
+              <li>Recht auf Widerspruch gegen die Verarbeitung (Art. 21 DSGVO)</li>
+              <li>Recht auf Widerruf erteilter Einwilligungen (Art. 7 Abs. 3 DSGVO)</li>
+            </ul>
+            <p>
+              Zur Ausübung Ihrer Rechte können Sie uns jederzeit unter <a href="mailto:info@vemaro.de">info@vemaro.de</a> kontaktieren.
+            </p>
+          </section>
+
+          <section id="beschwerde">
+            <h2>10. Beschwerderecht bei einer Aufsichtsbehörde</h2>
+            <p>
+              Sie haben das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren, wenn Sie der Ansicht sind, dass die Verarbeitung Ihrer personenbezogenen Daten gegen die DSGVO verstößt.
+            </p>
+          </section>
+
+          <!-- Hinweis für Inhaber:innen: Bitte Speicher- und Löschfristen für E-Mail-Bewerbungen sowie den Stand der Datenschutzerklärung rechtlich bestätigen (siehe docs/RECHTLICHE_PRUEFUNG.md). -->
+          <section id="bewerbungen">
+            <h2>11. Bewerbungen per E-Mail</h2>
+            <p>
+              Bewerbungen werden auf dieser Website nicht über ein Upload-Formular entgegengenommen. Bewerbungsunterlagen können direkt per E-Mail an <a href="mailto:info@vemaro.de">info@vemaro.de</a> gesendet werden.
+            </p>
+            <p>
+              Die übermittelten Angaben und Dokumente werden ausschließlich zur Prüfung und Bearbeitung Ihrer Bewerbung verarbeitet.
+            </p>
+          </section>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo-light.svg" alt="Vemaro" width="142" height="36" loading="lazy">
+        </a>
+        <p class="footer-tagline">Personal für Kasse, Warenverräumung, Lager und Reinigung in Bremen und Umgebung.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Navigation</h2>
+        <ul class="footer-links">
+          <li><a href="index.html">Startseite</a></li>
+          <li><a href="leistungen.html">Leistungen</a></li>
+          <li><a href="karriere.html">Karriere</a></li>
+          <li><a href="ueber-uns.html">Über uns</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Kontakt</h2>
+        <ul class="footer-links">
+          <li><a href="tel:+4915218410723">0152 18410723</a></li>
+          <li><a href="mailto:info@vemaro.de">info@vemaro.de</a></li>
+          <li>Goosestraße 71, 28237 Bremen</li>
+          <li><a href="https://www.instagram.com/vemaro/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="footer-copy">&copy; 2026 Vemaro GbR. Alle Rechte vorbehalten.</p>
+      <div class="footer-legal">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html" aria-current="page">Datenschutz</a>
+      </div>
+      <div class="footer-creator">
+        <span>Website by</span>
+        <img src="Bilder/LUANA.png" alt="LUANA" width="88" height="24" loading="lazy">
+      </div>
+    </div>
+  </footer>
 </body>
 
 </html>

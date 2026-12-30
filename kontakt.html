@@ -1,149 +1,242 @@
-<!--
-  Vemaro – Kontakt
-  Autor: Leard Mucolli
--->
 <!DOCTYPE html>
 <html lang="de">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kontakt – Vemaro | Jetzt anfragen</title>
-    <meta name="description"
-        content="Kontaktieren Sie Vemaro für qualifiziertes Personal. Wir stellen dieses schnell und zuverlässig zur Verfügung.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="Bilder/Logo.png">
-    <link rel="prefetch" href="index.html">
-    <link rel="prefetch" href="leistungen.html">
-    <link rel="prefetch" href="karriere.html">
-    <link rel="prefetch" href="ueber-uns.html">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAFAFA">
+  <title>Personal anfragen &amp; Kontakt | Vemaro GbR</title>
+  <meta name="description" content="Fragen Sie Personal für Kasse, Warenverräumung, Lager oder Reinigung in Bremen und Umgebung direkt über unser Kontaktformular, per E-Mail oder telefonisch an.">
+  <link rel="canonical" href="https://vemaro.de/kontakt.html">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Personal anfragen &amp; Kontakt | Vemaro GbR">
+  <meta property="og:description" content="Direkte Anfrage für Kassenkräfte, Warenverräumung, Lagerhelfer und Reinigungskräfte in Bremen.">
+  <meta property="og:url" content="https://vemaro.de/kontakt.html">
+  <meta property="og:site_name" content="Vemaro GbR">
+  <link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
+  <link rel="icon" type="image/png" href="Bilder/Logo.png">
+  <script type="module" src="./src/js/main.js"></script>
 </head>
 
 <body data-page="contact">
+  <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
-    <!-- Animierter Mesh-Hintergrund -->
-    <div class="mesh-bg" aria-hidden="true">
-        <div class="mesh-blob blob-1"></div>
-        <div class="mesh-blob blob-2"></div>
-        <div class="mesh-blob blob-3"></div>
-        <div class="mesh-blob blob-4"></div>
-        <div class="mesh-blob blob-5"></div>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner container">
+      <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+        <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="nav-link">Leistungen</a></li>
+          <li><a href="karriere.html" class="nav-link">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="nav-link">Über uns</a></li>
+          <li><a href="kontakt.html" class="nav-link" aria-current="page">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="kontakt.html" class="btn btn-primary header-cta" aria-current="page">Personal anfragen</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Navigation -->
-    <header>
-        <nav class="glass-nav" id="navbar" aria-label="Hauptnavigation">
-            <div class="nav-container">
-                <a href="index.html" class="nav-logo" aria-label="Vemaro Startseite">
-                    <img src="Bilder/Logo.png" alt="Vemaro Logo" class="nav-logo-img" width="120" height="48">
-                </a>
-                <ul class="nav-links" id="navLinks" role="menubar">
-                    <li role="none"><a href="index.html" class="nav-link" role="menuitem">Startseite</a></li>
-                    <li role="none"><a href="leistungen.html" class="nav-link" role="menuitem">Leistungen</a></li>
-                    <li role="none"><a href="karriere.html" class="nav-link" role="menuitem">Karriere</a></li>
-                    <li role="none"><a href="ueber-uns.html" class="nav-link" role="menuitem">Über uns</a></li>
-                    <li role="none"><a href="kontakt.html" class="nav-link active" role="menuitem">Kontakt</a></li>
-                </ul>
-                <a href="kontakt.html" class="nav-cta">Jetzt anfragen</a>
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Menü öffnen" aria-expanded="false">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <main>
-        <!-- Kontakt-Bereich -->
-        <section class="section" id="kontakt" style="padding-top: 140px;">
-            <div class="section-container">
-                <div class="section-header">
-                    <span class="section-tag">Kontakt</span>
-                    <h1 class="section-title">Schreiben Sie uns</h1>
-                    <p class="section-subtitle">Haben Sie Fragen oder möchten ein Angebot? Füllen Sie das Formular aus und
-                        wir melden uns zeitnah bei Ihnen.</p>
-                </div>
-
-                <div class="glass-card contact-card">
-                    <div class="card-shine"></div>
-                    <form class="contact-form" id="contactForm" method="post" action="handler/process-contact.php" novalidate>
-                        <input type="hidden" name="csrf_token" id="contactCsrfToken" value="">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="contactName">Name</label>
-                                <input type="text" id="contactName" name="name" placeholder="Ihr vollständiger Name"
-                                    required autocomplete="name">
-                            </div>
-                            <div class="form-group">
-                                <label for="contactEmail">E-Mail</label>
-                                <input type="email" id="contactEmail" name="email" placeholder="ihre@email.de" required
-                                    autocomplete="email">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="contactPhone">Telefon</label>
-                                <input type="tel" id="contactPhone" name="phone" placeholder="Ihre Telefonnummer"
-                                    autocomplete="tel">
-                            </div>
-                            <div class="form-group">
-                                <label for="contactService">Gewünschte Leistung</label>
-                                <select id="contactService" name="service">
-                                    <option value="" disabled selected>Bitte wählen</option>
-                                    <option value="kassenkraefte">Kassenkräfte</option>
-                                    <option value="warenverraeumung">Warenverräumung</option>
-                                    <option value="lagerhelfer">Lagerhelfer</option>
-                                    <option value="reinigungskraefte">Reinigungskräfte</option>
-                                    <option value="sonstiges">Sonstiges</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label for="contactMessage">Nachricht</label>
-                            <textarea id="contactMessage" name="message" placeholder="Beschreiben Sie Ihr Anliegen..."
-                                rows="5" required></textarea>
-                        </div>
-                        <div class="form-consent">
-                            <label class="checkbox-container">
-                                <input type="checkbox" id="privacyConsent" name="privacyConsent" required>
-                                <span class="checkmark"></span>
-                                <span class="consent-text">Ich bin damit einverstanden, dass diese Daten zum Zwecke der
-                                    Kontaktaufnahme gespeichert und verarbeitet werden. Mir ist bekannt, dass ich meine
-                                    Einwilligung jederzeit widerrufen kann.*</span>
-                            </label>
-                        </div>
-                        <p class="form-hint">* Bitte füllen Sie alle erforderlichen Felder aus.</p>
-                        <p class="form-feedback" id="contactFeedback" aria-live="polite"></p>
-                        <button type="submit" class="btn btn-primary btn-full">Nachricht senden</button>
-                    </form>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Fußzeile -->
-    <footer class="glass-footer">
-        <div class="footer-container">
-            <div class="footer-brand">
-                <img src="Bilder/Logo.png" alt="Vemaro" class="footer-logo-img" width="120" height="42">
-            </div>
-            <p class="footer-copy">&copy; 2026 Vemaro. Alle Rechte vorbehalten.</p>
-            <div class="footer-creator">
-                <span>Website by</span>
-                <img src="Bilder/LUANA.png" alt="LUANA" class="footer-creator-logo">
-            </div>
-            <div class="footer-links">
-                <a href="impressum.html">Impressum</a>
-                <a href="datenschutz.html">Datenschutz</a>
-            </div>
+  <dialog id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-header">
+        <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+        </a>
+        <button type="button" class="mobile-close-btn" id="mobileCloseBtn" aria-label="Menü schließen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <nav class="mobile-nav" aria-label="Mobile Hauptnavigation">
+        <ul class="mobile-nav-list">
+          <li><a href="index.html" class="mobile-nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="mobile-nav-link">Leistungen</a></li>
+          <li><a href="karriere.html" class="mobile-nav-link">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="mobile-nav-link">Über uns</a></li>
+          <li><a href="kontakt.html" class="mobile-nav-link" aria-current="page">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="mobile-drawer-footer">
+        <a href="kontakt.html" class="btn btn-primary btn-full">Personal anfragen</a>
+        <div class="mobile-drawer-contact">
+          <a href="tel:+4915218410723">0152 18410723</a>
+          <a href="mailto:info@vemaro.de">info@vemaro.de</a>
         </div>
-    </footer>
+      </div>
+    </div>
+  </dialog>
 
-    <script src="script.js"></script>
+  <main id="main-content" tabindex="-1">
+    <section class="page-hero section">
+      <div class="container">
+        <p class="eyebrow">Kontakt</p>
+        <h1>Personal anfragen.</h1>
+        <p class="lead">
+          Schildern Sie uns kurz Ihren Bedarf für Kasse, Warenverräumung, Lager oder Reinigung. Wir melden uns persönlich bei Ihnen zurück.
+        </p>
+      </div>
+    </section>
+
+    <section class="section contact-section">
+      <div class="container contact-layout">
+        <div class="contact-form-panel">
+          <form id="contactForm" class="contact-form" method="post" action="handler/process-contact.php" novalidate>
+            <input type="hidden" name="csrf_token" id="contactCsrfToken" value="">
+            <input type="hidden" name="form_ts" id="contactFormTs" value="">
+
+            <div class="honeypot-field" aria-hidden="true">
+              <label for="contactWebsite">Website</label>
+              <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactName">Name <span aria-hidden="true">*</span></label>
+                <input type="text" id="contactName" name="name" placeholder="Ihr vollständiger Name…" required minlength="2" maxlength="120" autocomplete="name">
+                <span class="field-error" id="name-error" role="alert" hidden></span>
+              </div>
+              <div class="form-group">
+                <label for="contactEmail">E-Mail <span aria-hidden="true">*</span></label>
+                <input type="email" id="contactEmail" name="email" placeholder="name@unternehmen.de…" required maxlength="254" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false">
+                <span class="field-error" id="email-error" role="alert" hidden></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactPhone">Telefon <span class="label-optional">(optional)</span></label>
+                <input type="tel" id="contactPhone" name="phone" placeholder="z. B. 0152 12345678…" maxlength="40" autocomplete="tel">
+                <span class="field-error" id="phone-error" role="alert" hidden></span>
+              </div>
+              <div class="form-group">
+                <label for="contactService">Gewünschte Leistung</label>
+                <select id="contactService" name="service">
+                  <option value="">Bitte wählen…</option>
+                  <option value="kassenkraefte">Kassenkräfte</option>
+                  <option value="warenverraeumung">Warenverräumung</option>
+                  <option value="lagerhelfer">Lagerhelfer</option>
+                  <option value="reinigungskraefte">Reinigungskräfte</option>
+                  <option value="sonstiges">Sonstiges</option>
+                </select>
+                <span class="field-error" id="service-error" role="alert" hidden></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="contactMessage">Nachricht <span aria-hidden="true">*</span></label>
+              <textarea id="contactMessage" name="message" rows="5" maxlength="5000" placeholder="Beschreiben Sie kurz Bereich, Einsatzort und Zeitraum…" required></textarea>
+              <span class="field-error" id="message-error" role="alert" hidden></span>
+            </div>
+
+            <div class="form-group form-consent">
+              <label class="checkbox-label" for="privacyConsent">
+                <input type="checkbox" id="privacyConsent" name="privacyConsent" value="1" required>
+                <span>
+                  Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gemäß <a href="datenschutz.html" class="text-link">Datenschutzerklärung</a> gespeichert und verarbeitet werden. Meine Einwilligung kann ich jederzeit widerrufen. <span aria-hidden="true">*</span>
+                </span>
+              </label>
+              <span class="field-error" id="privacyConsent-error" role="alert" hidden></span>
+            </div>
+
+            <p class="form-required-note">* Pflichtfelder</p>
+            <div id="contactFeedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+            <button type="submit" class="btn btn-primary btn-full">Anfrage absenden</button>
+          </form>
+        </div>
+
+        <aside class="contact-aside">
+          <div class="contact-aside-card">
+            <h2>Direkter Kontakt</h2>
+            <p>Sie erreichen uns ohne Umwege telefonisch, per E-Mail oder an unserem Standort in Bremen.</p>
+            <dl class="contact-details">
+              <div>
+                <dt>Telefon</dt>
+                <dd><a href="tel:+4915218410723">0152 18410723</a></dd>
+              </div>
+              <div>
+                <dt>E-Mail</dt>
+                <dd><a href="mailto:info@vemaro.de">info@vemaro.de</a></dd>
+              </div>
+              <div>
+                <dt>Anschrift</dt>
+                <dd>Vemaro GbR<br>Goosestraße 71<br>28237 Bremen</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="contact-aside-card contact-aside-career">
+            <h2>Du möchtest dich bewerben?</h2>
+            <p>
+              Für Bewerbungen nutze bitte kein Kontaktformular. Alle offenen Stellen und den direkten E-Mail-Weg findest du auf unserer Karriereseite.
+            </p>
+            <a href="karriere.html" class="chapter-link">
+              Zur Karriereseite
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo-light.svg" alt="Vemaro" width="142" height="36" loading="lazy">
+        </a>
+        <p class="footer-tagline">Personal für Kasse, Warenverräumung, Lager und Reinigung in Bremen und Umgebung.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Navigation</h2>
+        <ul class="footer-links">
+          <li><a href="index.html">Startseite</a></li>
+          <li><a href="leistungen.html">Leistungen</a></li>
+          <li><a href="karriere.html">Karriere</a></li>
+          <li><a href="ueber-uns.html">Über uns</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Kontakt</h2>
+        <ul class="footer-links">
+          <li><a href="tel:+4915218410723">0152 18410723</a></li>
+          <li><a href="mailto:info@vemaro.de">info@vemaro.de</a></li>
+          <li>Goosestraße 71, 28237 Bremen</li>
+          <li><a href="https://www.instagram.com/vemaro/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="footer-copy">&copy; 2026 Vemaro GbR. Alle Rechte vorbehalten.</p>
+      <div class="footer-legal">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+      </div>
+      <div class="footer-creator">
+        <span>Website by</span>
+        <img src="Bilder/LUANA.png" alt="LUANA" width="88" height="24" loading="lazy">
+      </div>
+    </div>
+  </footer>
 </body>
 
 </html>

@@ -1,203 +1,259 @@
-<!--
-  Vemaro – Dienstleistungen
-  Autor: Leard Mucolli
--->
 <!DOCTYPE html>
 <html lang="de">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Leistungen – Vemaro | Zuverlässige Personalvermittlung</title>
-    <meta name="description"
-        content="Entdecken Sie unsere professionellen Personaldienstleistungen: Kassenkräfte, Warenverräumung, Lagerhelfer und Reinigungskräfte.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="Bilder/Logo.png">
-    <link rel="prefetch" href="index.html">
-    <link rel="prefetch" href="karriere.html">
-    <link rel="prefetch" href="ueber-uns.html">
-    <link rel="prefetch" href="kontakt.html">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAFAFA">
+  <title>Leistungen – Kasse, Warenverräumung, Lager &amp; Reinigung | Vemaro</title>
+  <meta name="description" content="Unsere vier Personalbereiche in Bremen und Umgebung: Kassenkräfte, Warenverräumung, Lagerhelfer und Reinigungskräfte.">
+  <link rel="canonical" href="https://vemaro.de/leistungen.html">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Leistungen – Kasse, Warenverräumung, Lager &amp; Reinigung | Vemaro">
+  <meta property="og:description" content="Erfahren Sie, wie Vemaro GbR Unternehmen in Bremen bei Kasse, Warenverräumung, Lager und Reinigung unterstützt.">
+  <meta property="og:url" content="https://vemaro.de/leistungen.html">
+  <meta property="og:site_name" content="Vemaro GbR">
+  <link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
+  <link rel="icon" type="image/png" href="Bilder/Logo.png">
+  <script type="module" src="./src/js/main.js"></script>
 </head>
 
 <body data-page="services">
+  <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
-    <!-- Animierter Mesh-Hintergrund -->
-    <div class="mesh-bg" aria-hidden="true">
-        <div class="mesh-blob blob-1"></div>
-        <div class="mesh-blob blob-2"></div>
-        <div class="mesh-blob blob-3"></div>
-        <div class="mesh-blob blob-4"></div>
-        <div class="mesh-blob blob-5"></div>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner container">
+      <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+        <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="nav-link" aria-current="page">Leistungen</a></li>
+          <li><a href="karriere.html" class="nav-link">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="nav-link">Über uns</a></li>
+          <li><a href="kontakt.html" class="nav-link">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="kontakt.html" class="btn btn-primary header-cta">Personal anfragen</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Navigation -->
-    <header>
-        <nav class="glass-nav" id="navbar" aria-label="Hauptnavigation">
-            <div class="nav-container">
-                <a href="index.html" class="nav-logo" aria-label="Vemaro Startseite">
-                    <img src="Bilder/Logo.png" alt="Vemaro Logo" class="nav-logo-img" width="120" height="48">
-                </a>
-                <ul class="nav-links" id="navLinks" role="menubar">
-                    <li role="none"><a href="index.html" class="nav-link" role="menuitem">Startseite</a></li>
-                    <li role="none"><a href="leistungen.html" class="nav-link active" role="menuitem">Leistungen</a></li>
-                    <li role="none"><a href="karriere.html" class="nav-link" role="menuitem">Karriere</a></li>
-                    <li role="none"><a href="ueber-uns.html" class="nav-link" role="menuitem">Über uns</a></li>
-                    <li role="none"><a href="kontakt.html" class="nav-link" role="menuitem">Kontakt</a></li>
-                </ul>
-                <a href="kontakt.html" class="nav-cta">Jetzt anfragen</a>
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Menü öffnen" aria-expanded="false">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <main>
-        <!-- Leistungen-Hero-Bereich -->
-        <section class="hero" id="leistungen-hero">
-            <div class="hero-container">
-                <div class="hero-card glass-card">
-                    <div class="card-shine"></div>
-                    <div class="hero-badge">
-                        <span class="badge-dot" aria-hidden="true"></span>
-                        Unsere Leistungen
-                    </div>
-                    <h1 class="hero-title">
-                        Zuverlässige<br>
-                        <span class="title-accent">Personal&shy;vermittlung</span>
-                    </h1>
-                    <p class="hero-description">
-                        Wir bieten flexible und massgeschneiderte Personallösungen in den Bereichen Kasse, Warenverräumung,
-                        Lager und Reinigung für Ihren Betrieb.
-                    </p>
-                    <div class="hero-actions">
-                        <a href="kontakt.html" class="btn btn-primary">Jetzt Angebot erhalten</a>
-                        <a href="#services" class="btn btn-secondary">Leistungen ansehen</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Vollständiger Dienstleistungs-Bereich -->
-        <section class="section" id="services">
-            <div class="section-container">
-                <div class="section-header">
-                    <span class="section-tag">Leistungen im Detail</span>
-                    <h2 class="section-title">Was wir für Sie tun</h2>
-                    <p class="section-subtitle">Jede unserer Leistungen wird mit grösster Sorgfalt und Professionalität
-                        erbracht.</p>
-                </div>
-
-                <div class="glass-card slider-container">
-                    <div class="card-shine"></div>
-
-                    <div class="slide-nav-wrapper" style="padding: 20px 20px 0;">
-                        <button class="slide-nav-arrow" id="navArrowLeft" aria-label="Nach links scrollen">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <polyline points="15 18 9 12 15 6"></polyline>
-                            </svg>
-                        </button>
-                        <div class="slide-nav" id="slideNav" role="tablist" aria-label="Leistungen auswählen">
-                            <button class="slide-tab active" data-slide="0" role="tab" aria-selected="true">Kassenkräfte</button>
-                            <button class="slide-tab" data-slide="1" role="tab" aria-selected="false">Warenverräumung</button>
-                            <button class="slide-tab" data-slide="2" role="tab" aria-selected="false">Lagerhelfer</button>
-                            <button class="slide-tab" data-slide="3" role="tab" aria-selected="false">Reinigungskräfte</button>
-                        </div>
-                        <button class="slide-nav-arrow" id="navArrowRight" aria-label="Nach rechts scrollen">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <polyline points="9 18 15 12 9 6"></polyline>
-                            </svg>
-                        </button>
-                    </div>
-
-                    <div class="slide-track" id="slideTrack">
-                        <div class="slide" role="tabpanel">
-                            <div class="slide-img">
-                                <img src="Bilder/kasse.jpg" alt="Kassenkraft an einer modernen Kasse" loading="lazy">
-                            </div>
-                            <div class="slide-content">
-                                <h3>Kassenkräfte</h3>
-                                <p>Unsere geschulten und freundlichen Kassenkräfte sorgen für einen reibungslosen Ablauf an
-                                    der Kasse. Sie bringen Erfahrung mit gängigen Kassensystemen mit und zeichnen sich durch
-                                    hohe Konzentration sowie eine kundenorientierte Arbeitsweise aus.</p>
-                            </div>
-                        </div>
-                        <div class="slide" role="tabpanel">
-                            <div class="slide-img">
-                                <img src="Bilder/ware.jpg" alt="Mitarbeiter bei der Warenverräumung" loading="lazy">
-                            </div>
-                            <div class="slide-content">
-                                <h3>Warenverräumung</h3>
-                                <p>Mit unseren motivierten Mitarbeitern für die Warenverräumung garantieren wir stets
-                                    gefüllte Regale. Wir arbeiten zügig, sorgfältig und achten darauf, dass Ihre Waren
-                                    ansprechend präsentiert werden und pünktlich verfügbar sind.</p>
-                            </div>
-                        </div>
-                        <div class="slide" role="tabpanel">
-                            <div class="slide-img">
-                                <img src="Bilder/lager.jpg" alt="Lagerhelfer bei der Kommissionierung" loading="lazy">
-                            </div>
-                            <div class="slide-content">
-                                <h3>Lagerhelfer</h3>
-                                <p>Starke Hände und effizientes Vorgehen: Unsere Lagerhelfer unterstützen Sie kompetent beim
-                                    Be- und Entladen, Sortieren sowie der Kommissionierung. So bleibt Ihr Logistikablauf
-                                    auch zu Stoßzeiten effizient und flüssig.</p>
-                            </div>
-                        </div>
-                        <div class="slide" role="tabpanel">
-                            <div class="slide-img">
-                                <img src="Bilder/reinigung.jpg" alt="Reinigungskraft bei der Arbeit" loading="lazy">
-                            </div>
-                            <div class="slide-content">
-                                <h3>Reinigungskräfte</h3>
-                                <p>Eine saubere Arbeitsumgebung ist die Basis für Erfolg. Wir stellen gründliche und
-                                    verlässliche Reinigungskräfte für Büro-, Verkaufs- oder Lagerräume zur Verfügung, die höchste
-                                    Hygienestandards sicherstellen.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- CTA-Bereich (Aufruf zum Handeln) -->
-        <section class="section">
-            <div class="section-container">
-                <div class="glass-card hero-card" style="text-align: center;">
-                    <div class="card-shine"></div>
-                    <h2 class="section-title">Überzeugt?</h2>
-                    <p class="section-subtitle" style="margin-bottom: 32px;">Kontaktieren Sie uns für ein unverbindliches
-                        Angebot. Wir beraten Sie gerne persönlich.</p>
-                    <a href="kontakt.html" class="btn btn-primary">Jetzt Angebot erhalten</a>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Fußzeile -->
-    <footer class="glass-footer">
-        <div class="footer-container">
-            <div class="footer-brand">
-                <img src="Bilder/Logo.png" alt="Vemaro" class="footer-logo-img" width="120" height="42">
-            </div>
-            <p class="footer-copy">&copy; 2026 Vemaro. Alle Rechte vorbehalten.</p>
-            <div class="footer-creator">
-                <span>Website by</span>
-                <img src="Bilder/LUANA.png" alt="LUANA" class="footer-creator-logo">
-            </div>
-            <div class="footer-links">
-                <a href="impressum.html">Impressum</a>
-                <a href="datenschutz.html">Datenschutz</a>
-            </div>
+  <dialog id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-header">
+        <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+        </a>
+        <button type="button" class="mobile-close-btn" id="mobileCloseBtn" aria-label="Menü schließen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <nav class="mobile-nav" aria-label="Mobile Hauptnavigation">
+        <ul class="mobile-nav-list">
+          <li><a href="index.html" class="mobile-nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="mobile-nav-link" aria-current="page">Leistungen</a></li>
+          <li><a href="karriere.html" class="mobile-nav-link">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="mobile-nav-link">Über uns</a></li>
+          <li><a href="kontakt.html" class="mobile-nav-link">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="mobile-drawer-footer">
+        <a href="kontakt.html" class="btn btn-primary btn-full">Personal anfragen</a>
+        <div class="mobile-drawer-contact">
+          <a href="tel:+4915218410723">0152 18410723</a>
+          <a href="mailto:info@vemaro.de">info@vemaro.de</a>
         </div>
-    </footer>
+      </div>
+    </div>
+  </dialog>
 
-    <script src="script.js"></script>
+  <main id="main-content" tabindex="-1">
+    <section class="page-hero section">
+      <div class="container">
+        <p class="eyebrow">Leistungen</p>
+        <h1>Personal für vier klare Bereiche.</h1>
+        <p class="lead">
+          Wir unterstützen Betriebe in Bremen und Umgebung an der Kasse, in der Warenverräumung, im Lager und in der Reinigung — abgestimmt auf Ihren tatsächlichen Bedarf.
+        </p>
+        <nav class="section-jump-nav" aria-label="Leistungsbereiche">
+          <a href="#kassenkraefte">Kassenkräfte</a>
+          <a href="#warenverraeumung">Warenverräumung</a>
+          <a href="#lagerhelfer">Lagerhelfer</a>
+          <a href="#reinigungskraefte">Reinigungskräfte</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="section services-section">
+      <div class="container services-layout">
+        <div class="services-list">
+          <section class="service-block is-active" id="kassenkraefte" data-service-section="kassenkraefte" aria-labelledby="heading-kasse">
+            <p class="eyebrow">01 / Bereich</p>
+            <h2 id="heading-kasse">Kassenkräfte</h2>
+            <p>
+              Freundliche und konzentrierte Kassenkräfte sorgen für einen geordneten Ablauf im Kassenbereich — auch bei hoher Kundenfrequenz und wechselndem Tagesgeschäft.
+            </p>
+            <ul class="service-tasks">
+              <li>Abwicklung gängiger Zahlungsarten (Bargeld, EC-, Kreditkarte, Gutscheine)</li>
+              <li>Bedienung des Kassensystems und ordnungsgemäßer Kassenabschluss</li>
+              <li>Prüfung von Waren auf Vollständigkeit und Unversehrtheit</li>
+              <li>Unterstützung bei Kundenfragen und Reklamationen</li>
+              <li>Ordnung und Sauberkeit im Kassenbereich</li>
+            </ul>
+            <figure class="service-visual-fallback">
+              <img src="brand/illustrations/service-kasse.svg" alt="Illustration eines Kassenarbeitsplatzes" width="640" height="480" fetchpriority="high" loading="eager">
+            </figure>
+            <a href="kontakt.html?service=kassenkraefte" class="btn btn-primary">Kassenkräfte anfragen</a>
+          </section>
+
+          <section class="service-block" id="warenverraeumung" data-service-section="warenverraeumung" aria-labelledby="heading-waren">
+            <p class="eyebrow">02 / Bereich</p>
+            <h2 id="heading-waren">Warenverräumung</h2>
+            <p>
+              Unsere Kräfte unterstützen dabei, Regale und Verkaufsflächen ordentlich befüllt zu halten und Ware sauber zu präsentieren.
+            </p>
+            <ul class="service-tasks">
+              <li>Verräumen von Ware aus dem Lager in Regale und auf Verkaufsflächen</li>
+              <li>Pflege, Spiegelung und Ordnung der Regalflächen</li>
+              <li>Kontrolle von Frische, Qualität und Mindesthaltbarkeitsdatum</li>
+              <li>Aussortieren nicht mehr verkaufsfähiger Artikel</li>
+              <li>Unterstützung von Kundinnen und Kunden bei Fragen auf der Fläche</li>
+            </ul>
+            <figure class="service-visual-fallback">
+              <img src="brand/illustrations/service-waren.svg" alt="Illustration von Regalen in der Warenverräumung" width="640" height="480" loading="lazy">
+            </figure>
+            <a href="kontakt.html?service=warenverraeumung" class="btn btn-primary">Warenverräumung anfragen</a>
+          </section>
+
+          <section class="service-block" id="lagerhelfer" data-service-section="lagerhelfer" aria-labelledby="heading-lager">
+            <p class="eyebrow">03 / Bereich</p>
+            <h2 id="heading-lager">Lagerhelfer</h2>
+            <p>
+              Zuverlässige Unterstützung für den laufenden Material- und Warenfluss — beim Be- und Entladen, Sortieren sowie in der Kommissionierung.
+            </p>
+            <ul class="service-tasks">
+              <li>Warenannahme und Eingangskontrolle</li>
+              <li>Einlagerung und sachgerechte Lagerplatzpflege</li>
+              <li>Kommissionierung von Aufträgen</li>
+              <li>Verpacken und Versandvorbereitung</li>
+              <li>Unterstützung bei Bestandskontrollen und Inventuren</li>
+              <li>Ordnung und Sauberkeit im Lagerbereich</li>
+            </ul>
+            <figure class="service-visual-fallback">
+              <img src="brand/illustrations/service-lager.svg" alt="Illustration eines geordneten Lagerbereichs" width="640" height="480" loading="lazy">
+            </figure>
+            <a href="kontakt.html?service=lagerhelfer" class="btn btn-primary">Lagerhelfer anfragen</a>
+          </section>
+
+          <section class="service-block" id="reinigungskraefte" data-service-section="reinigungskraefte" aria-labelledby="heading-reinigung">
+            <p class="eyebrow">04 / Bereich</p>
+            <h2 id="heading-reinigung">Reinigungskräfte</h2>
+            <p>
+              Gründliches Personal für die Reinigung von Büro-, Verkaufs- und Lagerräumen, abgestimmt auf Ihren betrieblichen Ablauf.
+            </p>
+            <ul class="service-tasks">
+              <li>Unterhaltsreinigung von Verkaufs-, Büro- und Nebenflächen</li>
+              <li>Sauberhalten von Sozial- und Lagerbereichen</li>
+              <li>Sorgfältiger Umgang mit Oberflächen und Arbeitsmitteln</li>
+              <li>Einsatzzeiten nach Abstimmung mit Ihrem Betrieb</li>
+            </ul>
+            <figure class="service-visual-fallback">
+              <img src="brand/illustrations/service-reinigung.svg" alt="Illustration zum Arbeitsbereich Reinigung" width="640" height="480" loading="lazy">
+            </figure>
+            <a href="kontakt.html?service=reinigungskraefte" class="btn btn-primary">Reinigungskräfte anfragen</a>
+          </section>
+        </div>
+
+        <aside class="services-stage-col" aria-hidden="true">
+          <div class="services-stage" id="servicesStage">
+            <canvas id="services-canvas"></canvas>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="conversion-band" aria-labelledby="services-conversion-heading">
+      <div class="container conversion-band-inner">
+        <div class="conversion-band-copy">
+          <p class="eyebrow eyebrow-light">Anfrage</p>
+          <h2 id="services-conversion-heading">Welcher Bereich braucht gerade Unterstützung?</h2>
+          <p>Schicken Sie uns eine kurze Nachricht oder rufen Sie uns an — wir besprechen Einsatzort, Umfang und Zeitraum persönlich.</p>
+          <div class="conversion-actions">
+            <a href="kontakt.html" class="btn btn-primary">Personal anfragen</a>
+          </div>
+        </div>
+        <ul class="conversion-contact-list">
+          <li>
+            <span class="conversion-contact-label">Telefon</span>
+            <a href="tel:+4915218410723">0152 18410723</a>
+          </li>
+          <li>
+            <span class="conversion-contact-label">E-Mail</span>
+            <a href="mailto:info@vemaro.de">info@vemaro.de</a>
+          </li>
+          <li>
+            <span class="conversion-contact-label">Anschrift</span>
+            <span>Goosestraße 71, 28237 Bremen</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo-light.svg" alt="Vemaro" width="142" height="36" loading="lazy">
+        </a>
+        <p class="footer-tagline">Personal für Kasse, Warenverräumung, Lager und Reinigung in Bremen und Umgebung.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Navigation</h2>
+        <ul class="footer-links">
+          <li><a href="index.html">Startseite</a></li>
+          <li><a href="leistungen.html">Leistungen</a></li>
+          <li><a href="karriere.html">Karriere</a></li>
+          <li><a href="ueber-uns.html">Über uns</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Kontakt</h2>
+        <ul class="footer-links">
+          <li><a href="tel:+4915218410723">0152 18410723</a></li>
+          <li><a href="mailto:info@vemaro.de">info@vemaro.de</a></li>
+          <li>Goosestraße 71, 28237 Bremen</li>
+          <li><a href="https://www.instagram.com/vemaro/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="footer-copy">&copy; 2026 Vemaro GbR. Alle Rechte vorbehalten.</p>
+      <div class="footer-legal">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+      </div>
+      <div class="footer-creator">
+        <span>Website by</span>
+        <img src="Bilder/LUANA.png" alt="LUANA" width="88" height="24" loading="lazy">
+      </div>
+    </div>
+  </footer>
 </body>
 
 </html>

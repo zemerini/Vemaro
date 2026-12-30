@@ -1,224 +1,197 @@
-<!--
-  Vemaro – Karriere
-  Autor: Leard Mucolli
--->
 <!DOCTYPE html>
 <html lang="de">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Karriere – Vemaro | Jobs &amp; Bewerbung</title>
-    <meta name="description"
-        content="Entdecken Sie offene Stellen bei Vemaro und bewerben Sie sich direkt online mit Lebenslauf.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="Bilder/Logo.png">
-    <link rel="prefetch" href="index.html">
-    <link rel="prefetch" href="leistungen.html">
-    <link rel="prefetch" href="ueber-uns.html">
-    <link rel="prefetch" href="kontakt.html">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAFAFA">
+  <title>Karriere &amp; Offene Stellen | Vemaro GbR Bremen</title>
+  <meta name="description" content="Entdecke offene Stellen bei Vemaro in Bremen und Umgebung. Bewirb dich direkt per E-Mail mit deinem Lebenslauf an info@vemaro.de.">
+  <link rel="canonical" href="https://vemaro.de/karriere.html">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Karriere &amp; Offene Stellen | Vemaro GbR Bremen">
+  <meta property="og:description" content="Offene Jobs in Kasse, Warenverräumung, Lager und Reinigung in Bremen. Direkt per E-Mail bewerben.">
+  <meta property="og:url" content="https://vemaro.de/karriere.html">
+  <meta property="og:site_name" content="Vemaro GbR">
+  <link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
+  <link rel="icon" type="image/png" href="Bilder/Logo.png">
+  <script type="module" src="./src/js/main.js"></script>
 </head>
 
 <body data-page="career">
+  <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
-    <div class="mesh-bg" aria-hidden="true">
-        <div class="mesh-blob blob-1"></div>
-        <div class="mesh-blob blob-2"></div>
-        <div class="mesh-blob blob-3"></div>
-        <div class="mesh-blob blob-4"></div>
-        <div class="mesh-blob blob-5"></div>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner container">
+      <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+        <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="nav-link">Leistungen</a></li>
+          <li><a href="karriere.html" class="nav-link" aria-current="page">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="nav-link">Über uns</a></li>
+          <li><a href="kontakt.html" class="nav-link">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="kontakt.html" class="btn btn-primary header-cta">Personal anfragen</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <header>
-        <nav class="glass-nav" id="navbar" aria-label="Hauptnavigation">
-            <div class="nav-container">
-                <a href="index.html" class="nav-logo" aria-label="Vemaro Startseite">
-                    <img src="Bilder/Logo.png" alt="Vemaro Logo" class="nav-logo-img" width="120" height="48">
-                </a>
-                <ul class="nav-links" id="navLinks" role="menubar">
-                    <li role="none"><a href="index.html" class="nav-link" role="menuitem">Startseite</a></li>
-                    <li role="none"><a href="leistungen.html" class="nav-link" role="menuitem">Leistungen</a></li>
-                    <li role="none"><a href="karriere.html" class="nav-link active" role="menuitem">Karriere</a></li>
-                    <li role="none"><a href="ueber-uns.html" class="nav-link" role="menuitem">Über uns</a></li>
-                    <li role="none"><a href="kontakt.html" class="nav-link" role="menuitem">Kontakt</a></li>
-                </ul>
-                <a href="#bewerben" class="nav-cta">Jetzt bewerben</a>
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Menü öffnen" aria-expanded="false">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <main>
-        <section class="hero" id="karriere-hero">
-            <div class="hero-container">
-                <div class="hero-card glass-card">
-                    <div class="card-shine"></div>
-                    <div class="hero-badge">
-                        <span class="badge-dot" aria-hidden="true"></span>
-                        Karriere bei Vemaro
-                    </div>
-                    <h1 class="hero-title">
-                        Dein nächster Job<br>
-                        <span class="title-accent">in einem starken Team</span>
-                    </h1>
-                    <p class="hero-description">
-                        Hier findest du unsere aktuellen Stellenangebote. Bewirb dich direkt online in wenigen Minuten
-                        inklusive Lebenslauf.
-                    </p>
-                    <div class="hero-actions">
-                        <a href="#jobs" class="btn btn-primary">Offene Stellen ansehen</a>
-                        <a href="#bewerben" class="btn btn-secondary">Direkt bewerben</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="wer-wir-sind" style="padding-top: 20px;">
-            <div class="section-container">
-                <div class="glass-card career-about-card">
-                    <div class="card-shine"></div>
-                    <span class="section-tag">Wer wir sind</span>
-                    <h2 class="section-title">VEMARO in Bremen</h2>
-                    <p class="career-about-text">VEMARO ist ein junges Personaldienstleistungsunternehmen aus Bremen, das sich
-                        darauf spezialisiert hat, flexible und zuverlässige Aushilfskräfte zur Verfügung zu stellen. Wir unterstützen
-                        zahlreiche Einzelhandelsfilialen in Bremen und Umgebung mit Personal für Warenverräumung,
-                        Kassenservice, Lager und Reinigung, schnell, flexibel und passgenau.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="jobs">
-            <div class="section-container">
-                <div class="section-header">
-                    <span class="section-tag">Offene Stellen</span>
-                    <h2 class="section-title">Aktuelle Jobangebote</h2>
-                    <p class="section-subtitle">Wähle eine Stelle aus und starte deine Bewerbung direkt über das Formular.</p>
-                </div>
-                <div class="jobs-grid" id="jobsList"></div>
-            </div>
-        </section>
-
-        <section class="section" id="bewerben" style="padding-top: 30px;">
-            <div class="section-container application-layout">
-                <div class="section-header">
-                    <span class="section-tag">Online-Bewerbung</span>
-                    <h2 class="section-title">Jetzt bewerben</h2>
-                    <p class="section-subtitle">Bitte fülle alle Pflichtfelder aus und lade deinen Lebenslauf hoch.</p>
-                </div>
-
-                <div class="glass-card contact-card">
-                    <div class="card-shine"></div>
-                    <form class="contact-form" id="applicationForm" method="post" action="handler/process-application.php"
-                        enctype="multipart/form-data" novalidate>
-                        <input type="hidden" name="csrf_token" id="csrfToken" value="">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="applicationName">Vor- und Nachname</label>
-                                <input type="text" id="applicationName" name="name" placeholder="Max Mustermann" required
-                                    autocomplete="name">
-                            </div>
-                            <div class="form-group">
-                                <label for="applicationEmail">E-Mail</label>
-                                <input type="email" id="applicationEmail" name="email" placeholder="max@email.de" required
-                                    autocomplete="email">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="applicationPhone">Telefon</label>
-                                <input type="tel" id="applicationPhone" name="phone" placeholder="+49 ..."
-                                    autocomplete="tel">
-                            </div>
-                            <div class="form-group">
-                                <label for="jobSelect">Stelle</label>
-                                <select id="jobSelect" name="jobId" required>
-                                    <option value="" disabled selected>Bitte Stelle wählen</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label for="applicationMessage">Nachricht / Anschreiben</label>
-                            <textarea id="applicationMessage" name="message"
-                                placeholder="Erzählen Sie uns kurz, warum Sie gut zur Stelle passen." rows="6"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label for="applicationCv">Lebenslauf (PDF, JPG, PNG, max. 5 MB)</label>
-                            <div class="file-drop-area" id="fileDropArea">
-                                <input type="file" id="applicationCv" class="file-input-native" name="cv"
-                                    accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png" required>
-                                <div class="file-drop-content">
-                                    <div class="file-drop-icon">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                            <polyline points="17 8 12 3 7 8"></polyline>
-                                            <line x1="12" y1="3" x2="12" y2="15"></line>
-                                        </svg>
-                                    </div>
-                                    <span class="file-drop-text">Datei hier ablegen oder <span class="file-drop-browse">durchsuchen</span></span>
-                                    <span class="file-drop-hint">Maximal 5 MB</span>
-                                </div>
-                            </div>
-                            
-                            <div class="file-chip" id="fileChip" hidden>
-                                <div class="file-chip-main">
-                                    <span class="file-icon" id="fileIcon">FILE</span>
-                                    <span class="file-name" id="fileName"></span>
-                                    <button type="button" class="file-remove-btn" id="fileRemoveBtn" aria-label="Datei entfernen">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                                    </button>
-                                </div>
-                                <div class="upload-progress-wrap" id="fileProgressWrap" style="display: none;">
-                                    <div class="upload-progress-track">
-                                        <div class="upload-progress-bar" id="fileProgressBar"></div>
-                                    </div>
-                                    <span class="upload-progress-text" id="fileProgressText">0%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="application-note">Ihre Unterlagen werden für maximal 30 Tage gespeichert und danach gelöscht.</p>
-                        <p class="application-note">Alternativ können Sie direkt an <a href="mailto:info@vemaro.de">info@vemaro.de</a>
-                            schreiben oder uns unter <a href="tel:+4915218410723">0152 18410723</a> erreichen.</p>
-                        <div class="form-consent">
-                            <label class="checkbox-container">
-                                <input type="checkbox" id="applicationConsent" name="privacyConsent" required>
-                                <span class="checkmark"></span>
-                                <span class="consent-text">Ich bin mit der Verarbeitung meiner Daten zur Bearbeitung meiner
-                                    Bewerbung gemäß Datenschutzerklärung einverstanden.</span>
-                            </label>
-                        </div>
-                        <p class="form-feedback" id="applicationFeedback" aria-live="polite"></p>
-                        <button type="submit" class="btn btn-primary btn-full">Bewerbung absenden</button>
-                    </form>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="glass-footer">
-        <div class="footer-container">
-            <div class="footer-brand">
-                <img src="Bilder/Logo.png" alt="Vemaro" class="footer-logo-img" width="120" height="42">
-            </div>
-            <p class="footer-copy">&copy; 2026 Vemaro. Alle Rechte vorbehalten.</p>
-            <div class="footer-creator">
-                <span>Website by</span>
-                <img src="Bilder/LUANA.png" alt="LUANA" class="footer-creator-logo">
-            </div>
-            <div class="footer-links">
-                <a href="impressum.html">Impressum</a>
-                <a href="datenschutz.html">Datenschutz</a>
-            </div>
+  <dialog id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-header">
+        <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+        </a>
+        <button type="button" class="mobile-close-btn" id="mobileCloseBtn" aria-label="Menü schließen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <nav class="mobile-nav" aria-label="Mobile Hauptnavigation">
+        <ul class="mobile-nav-list">
+          <li><a href="index.html" class="mobile-nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="mobile-nav-link">Leistungen</a></li>
+          <li><a href="karriere.html" class="mobile-nav-link" aria-current="page">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="mobile-nav-link">Über uns</a></li>
+          <li><a href="kontakt.html" class="mobile-nav-link">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="mobile-drawer-footer">
+        <a href="kontakt.html" class="btn btn-primary btn-full">Personal anfragen</a>
+        <div class="mobile-drawer-contact">
+          <a href="tel:+4915218410723">0152 18410723</a>
+          <a href="mailto:info@vemaro.de">info@vemaro.de</a>
         </div>
-    </footer>
+      </div>
+    </div>
+  </dialog>
 
-    <script src="script.js"></script>
+  <main id="main-content" tabindex="-1">
+    <section class="page-hero section">
+      <div class="container">
+        <p class="eyebrow">Karriere bei Vemaro</p>
+        <h1>Dein nächster Job in Bremen.</h1>
+        <p class="lead">
+          Wir suchen zuverlässige Unterstützung für Kasse, Warenverräumung, Lager und Reinigung in Bremen und Umgebung. Bewirb dich ganz einfach direkt per E-Mail.
+        </p>
+        <div class="hero-actions">
+          <a href="#stellen" class="btn btn-primary">Offene Stellen ansehen</a>
+          <a href="mailto:info@vemaro.de?subject=Initiativbewerbung%20%E2%80%93%20Vemaro" class="btn btn-secondary">Per E-Mail bewerben</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Direkter E-Mail-Bewerbungshinweis -->
+    <section class="section email-apply-section" aria-labelledby="apply-heading">
+      <div class="container">
+        <div class="email-apply-panel">
+          <div class="email-apply-main">
+            <p class="eyebrow">Bewerbung per E-Mail</p>
+            <h2 id="apply-heading">Ohne Umwege bewerben.</h2>
+            <p class="email-apply-copy">
+              Du möchtest Teil unseres Teams werden? Schicke uns deine Bewerbung mit deinem Lebenslauf direkt an <a href="mailto:info@vemaro.de" class="text-link">info@vemaro.de</a>.
+            </p>
+            <div class="email-apply-actions">
+              <a href="mailto:info@vemaro.de?subject=Initiativbewerbung%20%E2%80%93%20Vemaro" class="btn btn-primary">Per E-Mail bewerben</a>
+              <button type="button" class="btn btn-secondary" data-copy-email="info@vemaro.de">E-Mail kopieren</button>
+              <span id="copyEmailFeedback" class="copy-feedback" role="status" aria-live="polite"></span>
+            </div>
+            <p class="email-apply-note">
+              Fragen vorab? Du erreichst uns auch telefonisch unter <a href="tel:+4915218410723" class="text-link">0152 18410723</a>. Informationen zum Umgang mit deinen Daten findest du in unserer <a href="datenschutz.html" class="text-link">Datenschutzerklärung</a>.
+            </p>
+          </div>
+          <div class="email-template-card">
+            <h3 class="email-template-title">Vorlage für deine E-Mail</h3>
+            <p class="email-template-hint">Einfach kopieren, ergänzen und deinen Lebenslauf anhängen:</p>
+            <pre class="email-template-pre"><code>Betreff: Bewerbung als [Stelle] – Vemaro
+
+Hallo Vemaro-Team,
+
+hiermit bewerbe ich mich für den Bereich [Kasse / Warenverräumung / Lager / Reinigung].
+
+Name: [Dein Name]
+Telefon: [Deine Nummer]
+Verfügbarkeit: [Tage / Zeiten]
+Beschäftigungsart: [Minijob / Teilzeit / Werkstudent / Vollzeit]
+
+Meinen Lebenslauf findest du im Anhang.
+
+Viele Grüße
+[Dein Name]</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamische Stellenangebote aus jobs.php -->
+    <section class="section jobs-section" id="stellen" aria-labelledby="jobs-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Aktuelle Angebote</p>
+          <h2 id="jobs-heading">Offene Stellen</h2>
+          <p class="section-lead">Klicke auf eine Stelle, um Aufgaben, Anforderungen und Vorteile zu sehen.</p>
+        </div>
+        <div id="jobsStatus" class="jobs-status" role="status" aria-live="polite"></div>
+        <div id="jobsList" class="jobs-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo-light.svg" alt="Vemaro" width="142" height="36" loading="lazy">
+        </a>
+        <p class="footer-tagline">Personal für Kasse, Warenverräumung, Lager und Reinigung in Bremen und Umgebung.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Navigation</h2>
+        <ul class="footer-links">
+          <li><a href="index.html">Startseite</a></li>
+          <li><a href="leistungen.html">Leistungen</a></li>
+          <li><a href="karriere.html">Karriere</a></li>
+          <li><a href="ueber-uns.html">Über uns</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Kontakt</h2>
+        <ul class="footer-links">
+          <li><a href="tel:+4915218410723">0152 18410723</a></li>
+          <li><a href="mailto:info@vemaro.de">info@vemaro.de</a></li>
+          <li>Goosestraße 71, 28237 Bremen</li>
+          <li><a href="https://www.instagram.com/vemaro/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="footer-copy">&copy; 2026 Vemaro GbR. Alle Rechte vorbehalten.</p>
+      <div class="footer-legal">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+      </div>
+      <div class="footer-creator">
+        <span>Website by</span>
+        <img src="Bilder/LUANA.png" alt="LUANA" width="88" height="24" loading="lazy">
+      </div>
+    </div>
+  </footer>
 </body>
 
 </html>

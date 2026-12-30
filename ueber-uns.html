@@ -1,157 +1,233 @@
-<!--
-  Vemaro – Über uns
-  Autor: Leard Mucolli
--->
 <!DOCTYPE html>
 <html lang="de">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Über uns – Vemaro | Ihre Personalvermittlung</title>
-    <meta name="description"
-        content="Erfahren Sie mehr über Vemaro – Ihr zuverlässiger Partner für professionelle Personaldienstleistungen. Qualität, Vertrauen und Nachhaltigkeit.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="Bilder/Logo.png">
-    <link rel="prefetch" href="index.html">
-    <link rel="prefetch" href="leistungen.html">
-    <link rel="prefetch" href="karriere.html">
-    <link rel="prefetch" href="kontakt.html">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAFAFA">
+  <title>Über uns | Vemaro GbR Bremen</title>
+  <meta name="description" content="Lernen Sie die Vemaro GbR aus Bremen kennen: direkter Ansprechpartner für Kassenkräfte, Warenverräumung, Lagerhelfer und Reinigungskräfte.">
+  <link rel="canonical" href="https://vemaro.de/ueber-uns.html">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Über uns | Vemaro GbR Bremen">
+  <meta property="og:description" content="Vemaro GbR in Bremen: Persönliche Abstimmung und Unterstützung für Handel, Lager und Reinigung.">
+  <meta property="og:url" content="https://vemaro.de/ueber-uns.html">
+  <meta property="og:site_name" content="Vemaro GbR">
+  <link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
+  <link rel="icon" type="image/png" href="Bilder/Logo.png">
+  <script type="module" src="./src/js/main.js"></script>
 </head>
 
 <body data-page="about">
+  <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
-    <!-- Animierter Mesh-Hintergrund -->
-    <div class="mesh-bg" aria-hidden="true">
-        <div class="mesh-blob blob-1"></div>
-        <div class="mesh-blob blob-2"></div>
-        <div class="mesh-blob blob-3"></div>
-        <div class="mesh-blob blob-4"></div>
-        <div class="mesh-blob blob-5"></div>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner container">
+      <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+        <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="nav-link">Leistungen</a></li>
+          <li><a href="karriere.html" class="nav-link">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="nav-link" aria-current="page">Über uns</a></li>
+          <li><a href="kontakt.html" class="nav-link">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="kontakt.html" class="btn btn-primary header-cta">Personal anfragen</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Navigation -->
-    <header>
-        <nav class="glass-nav" id="navbar" aria-label="Hauptnavigation">
-            <div class="nav-container">
-                <a href="index.html" class="nav-logo" aria-label="Vemaro Startseite">
-                    <img src="Bilder/Logo.png" alt="Vemaro Logo" class="nav-logo-img" width="120" height="48">
-                </a>
-                <ul class="nav-links" id="navLinks" role="menubar">
-                    <li role="none"><a href="index.html" class="nav-link" role="menuitem">Startseite</a></li>
-                    <li role="none"><a href="leistungen.html" class="nav-link" role="menuitem">Leistungen</a></li>
-                    <li role="none"><a href="karriere.html" class="nav-link" role="menuitem">Karriere</a></li>
-                    <li role="none"><a href="ueber-uns.html" class="nav-link active" role="menuitem">Über uns</a></li>
-                    <li role="none"><a href="kontakt.html" class="nav-link" role="menuitem">Kontakt</a></li>
-                </ul>
-                <a href="kontakt.html" class="nav-cta">Jetzt anfragen</a>
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Menü öffnen" aria-expanded="false">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <main>
-        <!-- Über-uns-Bereich -->
-        <section class="section" id="ueber-uns" style="padding-top: 140px;">
-            <div class="section-container">
-                <div class="glass-card about-card">
-                    <div class="card-shine"></div>
-                    <div class="about-content">
-                        <span class="section-tag">Unser Versprechen</span>
-                        <h1 class="section-title">Professionalität &amp; Gründlichkeit</h1>
-                        <p>
-                            Wir garantieren Ihnen eine zuverlässige, effiziente und unkomplizierte Ausführung aller
-                            Bereitstellungs- und Personaldienstleistungen. Unser erfahrenes Team arbeitet koordiniert mit
-                            höchstem Qualitätsanspruch. Ihre Zufriedenheit steht für uns an erster Stelle.
-                        </p>
-                        <a href="#kontakt-infos" class="btn btn-secondary">Kontaktdaten anzeigen</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- CTA-Bereich (Aufruf zum Handeln) -->
-        <section class="section" id="kontakt-infos">
-            <div class="section-container">
-                <div class="glass-card hero-card" style="text-align: center;">
-                    <div class="card-shine"></div>
-                    <h2 class="section-title">Lernen Sie uns kennen</h2>
-                    <p class="section-subtitle" style="margin-bottom: 32px;">Wir freuen uns darauf, Sie persönlich zu
-                        beraten und ein individuelles Angebot für Sie zu erstellen.</p>
-
-                    <div class="contact-info-grid">
-                        <div class="contact-info-item">
-                            <div class="contact-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" aria-hidden="true">
-                                    <path
-                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
-                                    </path>
-                                </svg>
-                            </div>
-                            <span class="contact-info-label">Telefon</span>
-                            <div class="contact-info-value"><a href="tel:+4915218410723">0152 18410723</a></div>
-                        </div>
-                        <div class="contact-info-item">
-                            <div class="contact-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
-                                    </path>
-                                    <polyline points="22,6 12,13 2,6"></polyline>
-                                </svg>
-                            </div>
-                            <span class="contact-info-label">E-Mail</span>
-                            <div class="contact-info-value"><a href="mailto:info@vemaro.de">info@vemaro.de</a></div>
-                        </div>
-                        <div class="contact-info-item">
-                            <div class="contact-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                    <circle cx="12" cy="10" r="3"></circle>
-                                </svg>
-                            </div>
-                            <span class="contact-info-label">Anschrift</span>
-                            <div class="contact-info-value">Goosestraße 71,<br>28237 Bremen</div>
-                        </div>
-                    </div>
-
-                    <a href="kontakt.html" class="btn btn-primary">Jetzt Angebot erhalten</a>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Fußzeile -->
-    <footer class="glass-footer">
-        <div class="footer-container">
-            <div class="footer-brand">
-                <img src="Bilder/Logo.png" alt="Vemaro" class="footer-logo-img" width="120" height="42">
-            </div>
-            <p class="footer-copy">&copy; 2026 Vemaro. Alle Rechte vorbehalten.</p>
-            <div class="footer-creator">
-                <span>Website by</span>
-                <img src="Bilder/LUANA.png" alt="LUANA" class="footer-creator-logo">
-            </div>
-            <div class="footer-links">
-                <a href="impressum.html">Impressum</a>
-                <a href="datenschutz.html">Datenschutz</a>
-            </div>
+  <dialog id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-header">
+        <a href="index.html" class="site-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo.svg" alt="Vemaro" width="142" height="36" loading="eager">
+        </a>
+        <button type="button" class="mobile-close-btn" id="mobileCloseBtn" aria-label="Menü schließen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <nav class="mobile-nav" aria-label="Mobile Hauptnavigation">
+        <ul class="mobile-nav-list">
+          <li><a href="index.html" class="mobile-nav-link">Startseite</a></li>
+          <li><a href="leistungen.html" class="mobile-nav-link">Leistungen</a></li>
+          <li><a href="karriere.html" class="mobile-nav-link">Karriere</a></li>
+          <li><a href="ueber-uns.html" class="mobile-nav-link" aria-current="page">Über uns</a></li>
+          <li><a href="kontakt.html" class="mobile-nav-link">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="mobile-drawer-footer">
+        <a href="kontakt.html" class="btn btn-primary btn-full">Personal anfragen</a>
+        <div class="mobile-drawer-contact">
+          <a href="tel:+4915218410723">0152 18410723</a>
+          <a href="mailto:info@vemaro.de">info@vemaro.de</a>
         </div>
-    </footer>
+      </div>
+    </div>
+  </dialog>
 
-    <script src="script.js"></script>
+  <main id="main-content" tabindex="-1">
+    <section class="page-hero section">
+      <div class="container">
+        <p class="eyebrow">Über uns</p>
+        <h1>Ein junges Unternehmen aus Bremen mit klarem Fokus.</h1>
+        <p class="lead">
+          Die Vemaro GbR unterstützt Unternehmen in Bremen und Umgebung mit Personal für Kasse, Warenverräumung, Lager und Reinigung.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container about-grid">
+        <div class="about-narrative">
+          <h2>So arbeiten wir</h2>
+          <p>
+            Wenn im Markt, im Lager oder in der Reinigung Unterstützung gebraucht wird, zählt eine unkomplizierte Abstimmung. Deshalb konzentrieren wir uns bei Vemaro bewusst auf vier Arbeitsbereiche und bleiben direkt ansprechbar.
+          </p>
+          <p>
+            Geführt wird die Vemaro GbR von den Gesellschaftern Akkaash Sivanatham und Jazem Jahan. Von unserem Sitz in der Goosestraße in Bremen koordinieren wir Einsätze für Betriebe in der Region — zum Beispiel in Bremen-Mitte, Bremen-Nord, Huchting, Hemelingen und Findorff.
+          </p>
+
+          <ul class="values-list">
+            <li>
+              <h3>Zuverlässig</h3>
+              <p>Klare Absprachen zu Aufgaben, Ort und Einsatzzeiten, damit alle Seiten wissen, woran sie sind.</p>
+            </li>
+            <li>
+              <h3>Direkt ansprechbar</h3>
+              <p>Kurze Wege ohne umständliche Zwischenstellen: Sie erreichen uns direkt per Telefon oder E-Mail.</p>
+            </li>
+            <li>
+              <h3>Unkomplizierte Abstimmung</h3>
+              <p>Vom ersten Kontakt bis zur Einsatzplanung besprechen wir Ihren Bedarf sachlich und transparent.</p>
+            </li>
+          </ul>
+        </div>
+
+        <aside class="facts-panel" aria-labelledby="facts-heading">
+          <h2 id="facts-heading">Unternehmensdaten</h2>
+          <dl class="facts-list">
+            <div>
+              <dt>Unternehmen</dt>
+              <dd>Vemaro GbR</dd>
+            </div>
+            <div>
+              <dt>Gesellschafter</dt>
+              <dd>Akkaash Sivanatham<br>Jazem Jahan</dd>
+            </div>
+            <div>
+              <dt>Anschrift</dt>
+              <dd>Goosestraße 71<br>28237 Bremen<br>Deutschland</dd>
+            </div>
+            <div>
+              <dt>Telefon</dt>
+              <dd><a href="tel:+4915218410723">0152 18410723</a></dd>
+            </div>
+            <div>
+              <dt>E-Mail</dt>
+              <dd><a href="mailto:info@vemaro.de">info@vemaro.de</a></dd>
+            </div>
+            <div>
+              <dt>Einsatzgebiete</dt>
+              <dd>Bremen und Umgebung (z.&nbsp;B. Bremen-Mitte, Bremen-Nord, Huchting, Hemelingen, Findorff)</dd>
+            </div>
+            <div>
+              <dt>Bereiche</dt>
+              <dd>Kassenkräfte, Warenverräumung, Lagerhelfer, Reinigungskräfte</dd>
+            </div>
+            <div>
+              <dt>Social Media</dt>
+              <dd><a href="https://www.instagram.com/vemaro/" target="_blank" rel="noopener noreferrer">Instagram (@vemaro)</a></dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="conversion-band" aria-labelledby="about-conversion-heading">
+      <div class="container conversion-band-inner">
+        <div class="conversion-band-copy">
+          <p class="eyebrow eyebrow-light">Kontakt</p>
+          <h2 id="about-conversion-heading">Sie möchten Ihren Bedarf besprechen?</h2>
+          <p>Melden Sie sich gerne direkt bei uns — wir nehmen uns Zeit für ein persönliches Gespräch.</p>
+          <div class="conversion-actions">
+            <a href="kontakt.html" class="btn btn-primary">Personal anfragen</a>
+            <a href="karriere.html" class="btn btn-secondary-dark">Karriere &amp; Jobs</a>
+          </div>
+        </div>
+        <ul class="conversion-contact-list">
+          <li>
+            <span class="conversion-contact-label">Telefon</span>
+            <a href="tel:+4915218410723">0152 18410723</a>
+          </li>
+          <li>
+            <span class="conversion-contact-label">E-Mail</span>
+            <a href="mailto:info@vemaro.de">info@vemaro.de</a>
+          </li>
+          <li>
+            <span class="conversion-contact-label">Anschrift</span>
+            <span>Goosestraße 71, 28237 Bremen</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="footer-logo" aria-label="Vemaro Startseite">
+          <img src="brand/vemaro-logo-light.svg" alt="Vemaro" width="142" height="36" loading="lazy">
+        </a>
+        <p class="footer-tagline">Personal für Kasse, Warenverräumung, Lager und Reinigung in Bremen und Umgebung.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Navigation</h2>
+        <ul class="footer-links">
+          <li><a href="index.html">Startseite</a></li>
+          <li><a href="leistungen.html">Leistungen</a></li>
+          <li><a href="karriere.html">Karriere</a></li>
+          <li><a href="ueber-uns.html">Über uns</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Kontakt</h2>
+        <ul class="footer-links">
+          <li><a href="tel:+4915218410723">0152 18410723</a></li>
+          <li><a href="mailto:info@vemaro.de">info@vemaro.de</a></li>
+          <li>Goosestraße 71, 28237 Bremen</li>
+          <li><a href="https://www.instagram.com/vemaro/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="footer-copy">&copy; 2026 Vemaro GbR. Alle Rechte vorbehalten.</p>
+      <div class="footer-legal">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+      </div>
+      <div class="footer-creator">
+        <span>Website by</span>
+        <img src="Bilder/LUANA.png" alt="LUANA" width="88" height="24" loading="lazy">
+      </div>
+    </div>
+  </footer>
 </body>
 
 </html>

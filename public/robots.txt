@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /handler/
+Disallow: /storage/
+Disallow: /uploads/
+Disallow: /vemaro-admin-portal.php
+
+Sitemap: https://vemaro.de/sitemap.xml
