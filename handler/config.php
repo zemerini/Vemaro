@@ -2,20 +2,88 @@
 declare(strict_types=1);
 
 /*
- * Vemaro – Globale Konfiguration
- * Autor: Leard Mucolli
- * 
- * Enthält Datenbank-Zugangsdaten und das Passwort für das Admin-Portal.
- * Diese Datei wird sowohl lokal (XAMPP) als auch in der Produktion (IONOS) verwendet.
+ * Vemaro – Globale Konfiguration (ohne hartkodierte Zugangsdaten)
+ *
+ * Ladereihenfolge:
+ *   1. Lokale, nicht getrackte Datei: handler/config.local.php (falls vorhanden)
+ *   2. Umgebungsvariablen (VEMARO_*)
+ *   3. Sichere Standardwerte (leere Strings für Secrets)
+ *
+ * Kopieren Sie handler/config.example.php nach handler/config.local.php,
+ * um Datenbank-Zugangsdaten und ADMIN_PASSWORD_HASH auf IONOS zu hinterlegen.
  */
 
-// Datenbank-Konfiguration
-define('DB_HOST', 'db5020764072.hosting-data.io');
-define('DB_NAME', 'dbs15819810');
-define('DB_USER', 'dbu2315954');
-define('DB_PASS', 'Sivanatham123!');
+if (
+    PHP_SAPI !== 'cli' &&
+    isset($_SERVER['SCRIPT_FILENAME']) &&
+    realpath((string) $_SERVER['SCRIPT_FILENAME']) === __FILE__
+) {
+    http_response_code(403);
+    exit('Forbidden');
+}
 
-// Admin-Passwortschutz (Standard-Passwort: Vemaro2026Admin!)
-// Dieses Passwort wird gehasht gespeichert. Um ein neues Passwort zu generieren,
-// verwenden Sie das Skript 'generate-hash.php'.
-define('ADMIN_PASSWORD_HASH', '$2y$12$tHJBlihyxKLV8YeajWUJ3u/dbnfim/LzmFL1jRF6ZXuczLQ6IrQm.');
+$localConfig = __DIR__ . '/config.local.php';
+if (is_file($localConfig)) {
+    require_once $localConfig;
+}
+
+if (!function_exists('vemaroEnv')) {
+    function vemaroEnv(string $key, string $default = ''): string
+    {
+        $value = getenv($key);
+        if ($value === false) {
+            return $default;
+        }
+        $trimmed = trim($value);
+        return $trimmed !== '' ? $trimmed : $default;
+    }
+}
+
+// Datenbank-Konfiguration (leer = automatischer Fallback auf jobs.json)
+if (!defined('DB_HOST')) {
+    define('DB_HOST', vemaroEnv('VEMARO_DB_HOST', ''));
+}
+if (!defined('DB_NAME')) {
+    define('DB_NAME', vemaroEnv('VEMARO_DB_NAME', ''));
+}
+if (!defined('DB_USER')) {
+    define('DB_USER', vemaroEnv('VEMARO_DB_USER', ''));
+}
+if (!defined('DB_PASS')) {
+    define('DB_PASS', vemaroEnv('VEMARO_DB_PASS', ''));
+}
+
+// Admin-Passwort-Hash (leer = Login deaktiviert, Setup-Hinweis wird angezeigt)
+if (!defined('ADMIN_PASSWORD_HASH')) {
+    define('ADMIN_PASSWORD_HASH', vemaroEnv('VEMARO_ADMIN_PASSWORD_HASH', ''));
+}
+
+// E-Mail- und Domain-Einstellungen (keine Secrets)
+if (!defined('MAIL_TO')) {
+    define('MAIL_TO', vemaroEnv('VEMARO_MAIL_TO', 'info@vemaro.de'));
+}
+if (!defined('MAIL_FROM')) {
+    define('MAIL_FROM', vemaroEnv('VEMARO_MAIL_FROM', 'info@vemaro.de'));
+}
+if (!defined('SITE_ORIGIN')) {
+    define('SITE_ORIGIN', vemaroEnv('VEMARO_SITE_ORIGIN', 'https://vemaro.de'));
+}
+
+// Optionale SMTP-Konstanten (leer = Standard IONOS PHP mail() Transport)
+if (!defined('SMTP_HOST')) {
+    define('SMTP_HOST', vemaroEnv('VEMARO_SMTP_HOST', ''));
+}
+if (!defined('SMTP_PORT')) {
+    $envPort = vemaroEnv('VEMARO_SMTP_PORT', '587');
+    $portInt = ctype_digit($envPort) ? (int) $envPort : 587;
+    define('SMTP_PORT', ($portInt >= 1 && $portInt <= 65535) ? $portInt : 587);
+}
+if (!defined('SMTP_USER')) {
+    define('SMTP_USER', vemaroEnv('VEMARO_SMTP_USER', ''));
+}
+if (!defined('SMTP_PASS')) {
+    define('SMTP_PASS', vemaroEnv('VEMARO_SMTP_PASS', ''));
+}
+if (!defined('SMTP_SECURE')) {
+    define('SMTP_SECURE', vemaroEnv('VEMARO_SMTP_SECURE', 'tls'));
+}

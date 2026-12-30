@@ -3,64 +3,99 @@ declare(strict_types=1);
 
 /*
  * Vemaro – Job-Feed API
- * Autor: Leard Mucolli
- * 
- * Gibt alle aktiven Jobs aus der Datenbank als JSON zurück.
- * Falls die Datenbank noch nicht eingerichtet ist oder ausfällt,
- * wird automatisch 'jobs.json' geladen, um Ausfälle der Karriere-Seite zu verhindern.
+ *
+ * Liefert alle aktiven Stellenangebote aus MySQL als JSON.
+ * Fällt automatisch auf jobs.json zurück, wenn die Datenbank nicht konfiguriert
+ * oder vorübergehend nicht erreichbar ist.
  */
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: no-store, no-cache, must-revalidate');
+header('Cache-Control: no-cache, must-revalidate');
+
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($method !== 'GET' && $method !== 'HEAD') {
+    http_response_code(405);
+    header('Allow: GET, HEAD');
+    echo json_encode(['error' => 'Method not allowed'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 require_once __DIR__ . '/handler/db.php';
 
-// Hilfsfunktion zur Ausgabe statischer Jobs als Fallback
-function serveFallbackJobs(): void
+/**
+ * Normalisiert eine JSON-Array-Spalte sicher zu einer Liste von Strings.
+ *
+ * @return list<string>
+ */
+function decodeStringList(mixed $raw): array
+{
+    $decoded = json_decode((string) $raw, true);
+    if (!is_array($decoded)) {
+        return [];
+    }
+
+    $result = [];
+    foreach ($decoded as $item) {
+        if (is_scalar($item)) {
+            $result[] = (string) $item;
+        }
+    }
+    return $result;
+}
+
+/**
+ * Gibt statische Fallback-Stellen aus jobs.json aus.
+ */
+function serveFallbackJobs(): never
 {
     $fallbackFile = __DIR__ . '/jobs.json';
     if (is_file($fallbackFile)) {
         $content = @file_get_contents($fallbackFile);
         if ($content !== false) {
-            echo $content;
-            exit;
+            $decoded = json_decode($content, true);
+            if (is_array($decoded)) {
+                echo json_encode(array_values($decoded), JSON_UNESCAPED_UNICODE);
+                exit;
+            }
         }
     }
+
     echo json_encode([], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-// 1. Datenbankverbindung herstellen
 $db = getDbConnection();
 if ($db === null) {
     serveFallbackJobs();
 }
 
-// 2. Jobs aus der Datenbank abfragen
 try {
-    $stmt = $db->query('SELECT * FROM jobs ORDER BY created_at DESC');
+    $stmt = $db->query(
+        'SELECT id, title, location, workdays, startDate, employmentTypes, description, tasks, requirements, benefits
+         FROM jobs
+         ORDER BY created_at DESC'
+    );
     $rows = $stmt->fetchAll();
-    
+
     $formattedJobs = [];
     foreach ($rows as $row) {
         $formattedJobs[] = [
-            'id'              => $row['id'],
-            'title'           => $row['title'],
-            'location'        => $row['location'],
-            'workdays'        => $row['workdays'],
-            'startDate'       => $row['startDate'],
-            'employmentTypes' => json_decode((string)$row['employmentTypes'], true) ?? [],
-            'description'     => $row['description'],
-            'tasks'           => json_decode((string)$row['tasks'], true) ?? [],
-            'requirements'    => json_decode((string)$row['requirements'], true) ?? [],
-            'benefits'        => json_decode((string)$row['benefits'], true) ?? [],
+            'id'              => (string) $row['id'],
+            'title'           => (string) $row['title'],
+            'location'        => (string) $row['location'],
+            'workdays'        => (string) $row['workdays'],
+            'startDate'       => (string) $row['startDate'],
+            'employmentTypes' => decodeStringList($row['employmentTypes']),
+            'description'     => (string) $row['description'],
+            'tasks'           => decodeStringList($row['tasks']),
+            'requirements'    => decodeStringList($row['requirements']),
+            'benefits'        => decodeStringList($row['benefits']),
         ];
     }
-    
+
     echo json_encode($formattedJobs, JSON_UNESCAPED_UNICODE);
 } catch (PDOException $e) {
-    // Im Fehlerfall Log schreiben und Fallback-Jobs ausliefern
-    error_log('Fehler beim Laden der Stellenangebote: ' . $e->getMessage());
+    error_log('Vemaro Job-Feed DB-Fehler (SQLSTATE: ' . (string) $e->getCode() . ').');
     serveFallbackJobs();
 }

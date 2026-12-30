@@ -2,182 +2,409 @@
 declare(strict_types=1);
 
 /*
- * Vemaro – Passwortgeschütztes Admin-Portal (Gehärtet & Sicher)
- * Autor: Leard Mucolli
+ * Vemaro – Admin-Portal zur Stellenverwaltung
  *
- * Ermöglicht das Hinzufügen und Löschen von Stellenangeboten in der MySQL-Datenbank.
- * Komplett geschützt durch ein Session-basiertes Login und CSRF-Tokens.
+ * Nur Login/Logout (POST + CSRF), Stellen anlegen und Stellen löschen.
+ * Keine Uploads, kein KI-Prompt-Generator, keine Debug- oder Pfadlecks.
  */
 
-// 1. Session starten mit sicheren Einstellungen
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+$cspNonce = base64_encode(random_bytes(16));
+
+header('X-Robots-Tag: noindex, nofollow');
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header('Cache-Control: no-store, no-cache, must-revalidate');
+header('Pragma: no-cache');
+header(
+    "Content-Security-Policy: default-src 'self'; style-src 'self'; script-src 'self' 'nonce-{$cspNonce}'; "
+    . "img-src 'self' data:; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self';"
+);
 
 require_once __DIR__ . '/handler/config.php';
 require_once __DIR__ . '/handler/db.php';
+require_once __DIR__ . '/handler/mail-helper.php';
 
-// 2. CSRF-Token initialisieren
-if (empty($_SESSION['admin_csrf_token'])) {
-    $_SESSION['admin_csrf_token'] = bin2hex(random_bytes(32));
+const ADMIN_SESSION_TIMEOUT = 3600;
+const LOGIN_RATE_WINDOW = 900;
+const LOGIN_MAX_FAILURES = 5;
+const ALLOWED_EMPLOYMENT_TYPES = ['Minijob', 'Teilzeit', 'Werkstudent', 'Vollzeit'];
+
+function adminIsHttps(): bool
+{
+    return (
+        (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') ||
+        (isset($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443) ||
+        (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string) $_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https')
+    );
 }
 
-$csrfToken = $_SESSION['admin_csrf_token'];
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
 
-// 3. Login-Status prüfen
-$isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true;
-$loginError = '';
+function loadFailedLoginTimestamps(string $file, int $now, int $window): array
+{
+    if (!is_file($file)) {
+        return [];
+    }
+    $fp = @fopen($file, 'r');
+    if ($fp === false) {
+        return [];
+    }
+    $timestamps = [];
+    if (flock($fp, LOCK_SH)) {
+        $raw = stream_get_contents($fp);
+        $decoded = is_string($raw) && $raw !== '' ? json_decode($raw, true) : [];
+        if (is_array($decoded)) {
+            foreach ($decoded as $ts) {
+                if (is_int($ts) && ($now - $ts) < $window) {
+                    $timestamps[] = $ts;
+                }
+            }
+        }
+        flock($fp, LOCK_UN);
+    }
+    fclose($fp);
+    return $timestamps;
+}
 
-// Login-Formular verarbeiten
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'login') {
-    // CSRF prüfen
-    $postCsrf = $_POST['csrf_token'] ?? '';
-    if (!hash_equals($csrfToken, $postCsrf)) {
-        $loginError = 'Sicherheitstoken ungültig. Bitte laden Sie die Seite neu.';
-    } else {
-        $password = (string)($_POST['password'] ?? '');
-        if (password_verify($password, ADMIN_PASSWORD_HASH)) {
-            $_SESSION['admin_logged_in'] = true;
-            $isLoggedIn = true;
-            // Token regenerieren nach Login zur Sicherheit
-            $_SESSION['admin_csrf_token'] = bin2hex(random_bytes(32));
-            $csrfToken = $_SESSION['admin_csrf_token'];
-        } else {
-            $loginError = 'Falsches Passwort. Bitte versuchen Sie es erneut.';
+function recordFailedLogin(string $file, int $now, int $window): int
+{
+    $fp = @fopen($file, 'c+');
+    if ($fp === false) {
+        return 0;
+    }
+    $count = 0;
+    if (flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $decoded = is_string($raw) && $raw !== '' ? json_decode($raw, true) : [];
+        $timestamps = [];
+        if (is_array($decoded)) {
+            foreach ($decoded as $ts) {
+                if (is_int($ts) && ($now - $ts) < $window) {
+                    $timestamps[] = $ts;
+                }
+            }
+        }
+        $timestamps[] = $now;
+        $count = count($timestamps);
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, (string) json_encode(array_values($timestamps)));
+        fflush($fp);
+        flock($fp, LOCK_UN);
+    }
+    fclose($fp);
+    return $count;
+}
+
+/**
+ * Normalisiert eine mehrzeilige Textarea in eine bereinigte String-Liste.
+ *
+ * @return list<string>
+ */
+function parseLines(string $raw): array
+{
+    $normalized = str_replace(["\r\n", "\r"], "\n", str_replace("\x00", '', $raw));
+    $parts = explode("\n", $normalized);
+    $lines = [];
+    foreach ($parts as $part) {
+        $clean = trim($part);
+        if ($clean !== '') {
+            $lines[] = $clean;
         }
     }
+    return $lines;
 }
 
-// Logout verarbeiten
-if (isset($_GET['action']) && $_GET['action'] === 'logout') {
+function destroyAdminSession(): void
+{
     $_SESSION = [];
-    if (ini_get("session.use_cookies")) {
+    if (ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
         setcookie(
             session_name(),
             '',
-            time() - 42000,
-            $params["path"],
-            $params["domain"],
-            $params["secure"],
-            $params["httponly"]
+            [
+                'expires'  => time() - 42000,
+                'path'     => $params['path'] ?: '/',
+                'domain'   => $params['domain'] ?: '',
+                'secure'   => (bool) $params['secure'],
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]
         );
     }
     session_destroy();
-    header('Location: vemaro-admin-portal.php');
-    exit;
 }
 
-// 4. Datenbankverbindung prüfen
-$db = getDbConnection();
-$dbOnline = ($db !== null);
+// 1. Gehärtete Session starten
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'secure'   => adminIsHttps(),
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
+// 2. Idle-Timeout prüfen
+$now = time();
+$loginNotice = '';
+if (
+    isset($_SESSION['admin_logged_in']) &&
+    $_SESSION['admin_logged_in'] === true &&
+    isset($_SESSION['admin_last_activity']) &&
+    ($now - (int) $_SESSION['admin_last_activity']) > ADMIN_SESSION_TIMEOUT
+) {
+    destroyAdminSession();
+    session_start();
+    $loginNotice = 'Ihre Sitzung ist aus Sicherheitsgründen abgelaufen. Bitte melden Sie sich erneut an.';
+}
+
+// 3. CSRF-Token sicherstellen
+if (empty($_SESSION['admin_csrf_token']) || !is_string($_SESSION['admin_csrf_token'])) {
+    $_SESSION['admin_csrf_token'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['admin_csrf_token'];
+
+$configuredHash = trim((string) ADMIN_PASSWORD_HASH);
+$isConfigured = ($configuredHash !== '');
+$isLoggedIn = isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true;
+
+$loginError = '';
 $actionError = '';
 $actionSuccess = '';
 
-// Wenn eingeloggt und DB online, POST-Aktionen (Hinzufügen, Löschen) verarbeiten
-if ($isLoggedIn && $dbOnline && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
-    // CSRF prüfen
-    $postCsrf = $_POST['csrf_token'] ?? '';
-    if (!hash_equals($csrfToken, $postCsrf)) {
-        $actionError = 'Sicherheitstoken ungültig.';
-    } else {
-        $action = $_POST['action'];
+// Rate-Limit-Datei für Admin-Login
+$rateLimitDir = __DIR__ . '/storage/.ratelimit';
+$clientIp = (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+$loginRateFile = $rateLimitDir . '/admin_login_' . hash('sha256', $clientIp) . '.json';
+$hasRateLimitDir = vemaroEnsureProtectedDir($rateLimitDir);
 
-        // STELLE LÖSCHEN
-        if ($action === 'delete') {
-            $jobId = trim((string)($_POST['job_id'] ?? ''));
-            if ($jobId !== '') {
-                try {
-                    $stmt = $db->prepare('DELETE FROM jobs WHERE id = :id');
-                    $stmt->execute(['id' => $jobId]);
-                    if ($stmt->rowCount() > 0) {
-                        $actionSuccess = 'Die Stelle ' . htmlspecialchars($jobId) . ' wurde erfolgreich gelöscht.';
-                    } else {
-                        $actionError = 'Die Stelle konnte nicht gefunden werden.';
-                    }
-                } catch (PDOException $e) {
-                    $actionError = 'Fehler beim Löschen: ' . htmlspecialchars($e->getMessage());
-                }
-            } else {
-                $actionError = 'Ungültige Stellen-ID.';
-            }
+// 4. POST-Aktionen (Login, Logout, Hinzufügen, Löschen)
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $action = (string) ($_POST['action'] ?? '');
+    $postCsrf = (string) ($_POST['csrf_token'] ?? '');
+
+    if ($postCsrf === '' || !hash_equals($csrfToken, $postCsrf)) {
+        if ($isLoggedIn) {
+            $actionError = 'Sicherheitstoken ungültig. Bitte laden Sie die Seite neu.';
+        } else {
+            $loginError = 'Sicherheitstoken ungültig. Bitte laden Sie die Seite neu.';
         }
+    } elseif ($action === 'logout') {
+        destroyAdminSession();
+        header('Location: vemaro-admin-portal.php', true, 303);
+        exit;
+    } elseif ($action === 'login' && !$isLoggedIn) {
+        if (!$isConfigured) {
+            $loginError = 'Das Admin-Portal ist noch nicht konfiguriert.';
+        } else {
+            $failures = $hasRateLimitDir
+                ? loadFailedLoginTimestamps($loginRateFile, $now, LOGIN_RATE_WINDOW)
+                : [];
 
-        // STELLE HINZUFÜGEN
-        if ($action === 'add') {
-            $jobId           = strtoupper(trim((string)($_POST['job_id'] ?? '')));
-            $title           = trim((string)($_POST['title'] ?? ''));
-            $location        = trim((string)($_POST['location'] ?? ''));
-            $workdays        = trim((string)($_POST['workdays'] ?? ''));
-            $startDate       = trim((string)($_POST['startDate'] ?? ''));
-            $description     = trim((string)($_POST['description'] ?? ''));
-            
-            // Checkboxen für Anstellungsart
-            $typesInput      = $_POST['employmentTypes'] ?? [];
-            $employmentTypes = is_array($typesInput) ? array_map('trim', $typesInput) : [];
-
-            // Textareas (eine Zeile pro Punkt)
-            $tasksText        = trim((string)($_POST['tasks'] ?? ''));
-            $requirementsText = trim((string)($_POST['requirements'] ?? ''));
-            $benefitsText     = trim((string)($_POST['benefits'] ?? ''));
-
-            // Konvertieren der Textareas in Arrays
-            $tasks        = $tasksText !== '' ? array_filter(array_map('trim', explode("\n", $tasksText))) : [];
-            $requirements = $requirementsText !== '' ? array_filter(array_map('trim', explode("\n", $requirementsText))) : [];
-            $benefits     = $benefitsText !== '' ? array_filter(array_map('trim', explode("\n", $benefitsText))) : [];
-
-            // Validierung
-            if ($jobId === '' || $title === '' || $location === '' || $workdays === '' || $startDate === '' || $description === '' || empty($employmentTypes)) {
-                $actionError = 'Bitte füllen Sie alle Pflichtfelder aus und wählen Sie mindestens eine Anstellungsart.';
-            } elseif (!preg_match('/^[A-Z0-9\-]{3,50}$/', $jobId)) {
-                $actionError = 'Die Referenz-ID darf nur aus Großbuchstaben, Zahlen und Bindestrichen bestehen (z.B. JOB-WV-001) und muss 3 bis 50 Zeichen lang sein.';
+            if (count($failures) >= LOGIN_MAX_FAILURES) {
+                $loginError = 'Zu viele fehlgeschlagene Anmeldeversuche. Bitte warten Sie 15 Minuten.';
             } else {
-                try {
-                    // Prüfen, ob ID bereits vergeben ist
-                    $stmtCheck = $db->prepare('SELECT COUNT(*) FROM jobs WHERE id = :id');
-                    $stmtCheck->execute(['id' => $jobId]);
-                    if ((int)$stmtCheck->fetchColumn() > 0) {
-                        $actionError = 'Eine Stelle mit der Referenz-ID ' . htmlspecialchars($jobId) . ' existiert bereits.';
-                    } else {
-                        // In DB einfügen
-                        $stmtInsert = $db->prepare('
-                            INSERT INTO jobs (id, title, location, workdays, startDate, employmentTypes, description, tasks, requirements, benefits)
-                            VALUES (:id, :title, :location, :workdays, :startDate, :employmentTypes, :description, :tasks, :requirements, :benefits)
-                        ');
-                        $stmtInsert->execute([
-                            'id'              => $jobId,
-                            'title'           => $title,
-                            'location'        => $location,
-                            'workdays'        => $workdays,
-                            'startDate'       => $startDate,
-                            'employmentTypes' => json_encode($employmentTypes, JSON_UNESCAPED_UNICODE),
-                            'description'     => $description,
-                            'tasks'           => json_encode(array_values($tasks), JSON_UNESCAPED_UNICODE),
-                            'requirements'    => json_encode(array_values($requirements), JSON_UNESCAPED_UNICODE),
-                            'benefits'        => json_encode(array_values($benefits), JSON_UNESCAPED_UNICODE),
-                        ]);
-                        $actionSuccess = 'Die Stelle "' . htmlspecialchars($title) . '" wurde erfolgreich hinzugefügt!';
-                        
-                        // Formularwerte leeren
-                        $_POST = [];
+                $password = (string) ($_POST['password'] ?? '');
+                if ($password !== '' && password_verify($password, $configuredHash)) {
+                    if ($hasRateLimitDir && is_file($loginRateFile)) {
+                        @unlink($loginRateFile);
                     }
-                } catch (PDOException $e) {
-                    $actionError = 'Fehler beim Speichern: ' . htmlspecialchars($e->getMessage());
+                    session_regenerate_id(true);
+                    $_SESSION['admin_logged_in'] = true;
+                    $_SESSION['admin_last_activity'] = $now;
+                    $_SESSION['admin_csrf_token'] = bin2hex(random_bytes(32));
+                    $csrfToken = $_SESSION['admin_csrf_token'];
+                    $isLoggedIn = true;
+                } else {
+                    if ($hasRateLimitDir) {
+                        recordFailedLogin($loginRateFile, $now, LOGIN_RATE_WINDOW);
+                    }
+                    $loginError = 'Anmeldung fehlgeschlagen. Bitte prüfen Sie Ihr Passwort.';
                 }
             }
         }
     }
 }
 
-// 5. Jobs laden, falls eingeloggt und DB online
+if ($isLoggedIn) {
+    $_SESSION['admin_last_activity'] = $now;
+}
+
+// 5. Datenbankverbindung prüfen
+$db = $isLoggedIn ? getDbConnection() : null;
+$dbOnline = ($db !== null);
+
+// 6. Eingeloggte DB-Aktionen
+$formValues = [
+    'job_id'          => '',
+    'title'           => '',
+    'location'        => '',
+    'workdays'        => 'Mo-Sa',
+    'startDate'       => 'ab sofort',
+    'employmentTypes' => ALLOWED_EMPLOYMENT_TYPES,
+    'description'     => '',
+    'tasks'           => '',
+    'requirements'    => '',
+    'benefits'        => '',
+];
+
+if (
+    $isLoggedIn &&
+    $dbOnline &&
+    ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' &&
+    $actionError === ''
+) {
+    $action = (string) ($_POST['action'] ?? '');
+
+    if ($action === 'delete') {
+        $jobId = trim((string) ($_POST['job_id'] ?? ''));
+        if (preg_match('/^[A-Z0-9\-]{3,50}$/', $jobId) !== 1) {
+            $actionError = 'Ungültige Stellen-ID.';
+        } else {
+            try {
+                $stmt = $db->prepare('DELETE FROM jobs WHERE id = :id');
+                $stmt->execute(['id' => $jobId]);
+                if ($stmt->rowCount() > 0) {
+                    $actionSuccess = 'Die Stelle ' . $jobId . ' wurde erfolgreich gelöscht.';
+                } else {
+                    $actionError = 'Die angegebene Stelle wurde nicht gefunden.';
+                }
+            } catch (PDOException $e) {
+                error_log('Vemaro Admin delete failed (SQLSTATE: ' . (string) $e->getCode() . ').');
+                $actionError = 'Die Stelle konnte aufgrund eines Datenbankfehlers nicht gelöscht werden.';
+            }
+        }
+    } elseif ($action === 'add') {
+        $jobId = strtoupper(trim(str_replace("\x00", '', (string) ($_POST['job_id'] ?? ''))));
+        $title = trim(str_replace("\x00", '', (string) ($_POST['title'] ?? '')));
+        $location = trim(str_replace("\x00", '', (string) ($_POST['location'] ?? '')));
+        $workdays = trim(str_replace("\x00", '', (string) ($_POST['workdays'] ?? '')));
+        $startDate = trim(str_replace("\x00", '', (string) ($_POST['startDate'] ?? '')));
+        $description = trim(str_replace("\x00", '', (string) ($_POST['description'] ?? '')));
+        $tasksRaw = (string) ($_POST['tasks'] ?? '');
+        $requirementsRaw = (string) ($_POST['requirements'] ?? '');
+        $benefitsRaw = (string) ($_POST['benefits'] ?? '');
+
+        $typesInput = $_POST['employmentTypes'] ?? [];
+        $employmentTypes = [];
+        $invalidType = false;
+        if (is_array($typesInput)) {
+            foreach ($typesInput as $item) {
+                $candidate = trim((string) $item);
+                if (!in_array($candidate, ALLOWED_EMPLOYMENT_TYPES, true)) {
+                    $invalidType = true;
+                    break;
+                }
+                if (!in_array($candidate, $employmentTypes, true)) {
+                    $employmentTypes[] = $candidate;
+                }
+            }
+        } else {
+            $invalidType = true;
+        }
+
+        $tasks = parseLines($tasksRaw);
+        $requirements = parseLines($requirementsRaw);
+        $benefits = parseLines($benefitsRaw);
+
+        $formValues = [
+            'job_id'          => $jobId,
+            'title'           => $title,
+            'location'        => $location,
+            'workdays'        => $workdays,
+            'startDate'       => $startDate,
+            'employmentTypes' => $employmentTypes,
+            'description'     => $description,
+            'tasks'           => $tasksRaw,
+            'requirements'    => $requirementsRaw,
+            'benefits'        => $benefitsRaw,
+        ];
+
+        if (preg_match('/^[A-Z0-9\-]{3,50}$/', $jobId) !== 1) {
+            $actionError = 'Die Referenz-ID darf nur aus Großbuchstaben, Zahlen und Bindestrichen bestehen (3 bis 50 Zeichen).';
+        } elseif ($title === '' || mb_strlen($title, 'UTF-8') < 2 || mb_strlen($title, 'UTF-8') > 255) {
+            $actionError = 'Bitte geben Sie einen gültigen Job-Titel an (2 bis 255 Zeichen).';
+        } elseif ($location === '' || mb_strlen($location, 'UTF-8') < 2 || mb_strlen($location, 'UTF-8') > 255) {
+            $actionError = 'Bitte geben Sie einen gültigen Einsatzort an (2 bis 255 Zeichen).';
+        } elseif ($workdays === '' || mb_strlen($workdays, 'UTF-8') > 100) {
+            $actionError = 'Bitte geben Sie die Arbeitstage an (max. 100 Zeichen).';
+        } elseif ($startDate === '' || mb_strlen($startDate, 'UTF-8') > 100) {
+            $actionError = 'Bitte geben Sie ein Startdatum an (max. 100 Zeichen).';
+        } elseif ($invalidType || empty($employmentTypes)) {
+            $actionError = 'Bitte wählen Sie mindestens eine gültige Anstellungsart.';
+        } elseif (mb_strlen($description, 'UTF-8') < 10 || mb_strlen($description, 'UTF-8') > 4000) {
+            $actionError = 'Bitte geben Sie eine Kurzbeschreibung an (10 bis 4000 Zeichen).';
+        } elseif (empty($tasks) || count($tasks) > 30) {
+            $actionError = 'Bitte geben Sie zwischen 1 und 30 Aufgaben an (eine pro Zeile).';
+        } elseif (empty($requirements) || count($requirements) > 30) {
+            $actionError = 'Bitte geben Sie zwischen 1 und 30 Anforderungen an (eine pro Zeile).';
+        } elseif (empty($benefits) || count($benefits) > 30) {
+            $actionError = 'Bitte geben Sie zwischen 1 und 30 Vorteile an (einen pro Zeile).';
+        } else {
+            try {
+                $stmtCheck = $db->prepare('SELECT COUNT(*) FROM jobs WHERE id = :id');
+                $stmtCheck->execute(['id' => $jobId]);
+                if ((int) $stmtCheck->fetchColumn() > 0) {
+                    $actionError = 'Eine Stelle mit der Referenz-ID ' . $jobId . ' existiert bereits.';
+                } else {
+                    $stmtInsert = $db->prepare(
+                        'INSERT INTO jobs (id, title, location, workdays, startDate, employmentTypes, description, tasks, requirements, benefits)
+                         VALUES (:id, :title, :location, :workdays, :startDate, :employmentTypes, :description, :tasks, :requirements, :benefits)'
+                    );
+                    $stmtInsert->execute([
+                        'id'              => $jobId,
+                        'title'           => $title,
+                        'location'        => $location,
+                        'workdays'        => $workdays,
+                        'startDate'       => $startDate,
+                        'employmentTypes' => json_encode($employmentTypes, JSON_UNESCAPED_UNICODE),
+                        'description'     => $description,
+                        'tasks'           => json_encode($tasks, JSON_UNESCAPED_UNICODE),
+                        'requirements'    => json_encode($requirements, JSON_UNESCAPED_UNICODE),
+                        'benefits'        => json_encode($benefits, JSON_UNESCAPED_UNICODE),
+                    ]);
+
+                    $actionSuccess = 'Die Stelle „' . $title . '“ wurde erfolgreich veröffentlicht.';
+                    $formValues = [
+                        'job_id'          => '',
+                        'title'           => '',
+                        'location'        => '',
+                        'workdays'        => 'Mo-Sa',
+                        'startDate'       => 'ab sofort',
+                        'employmentTypes' => ALLOWED_EMPLOYMENT_TYPES,
+                        'description'     => '',
+                        'tasks'           => '',
+                        'requirements'    => '',
+                        'benefits'        => '',
+                    ];
+                }
+            } catch (PDOException $e) {
+                error_log('Vemaro Admin insert failed (SQLSTATE: ' . (string) $e->getCode() . ').');
+                $actionError = 'Die Stelle konnte aufgrund eines Datenbankfehlers nicht gespeichert werden.';
+            }
+        }
+    }
+}
+
+// 7. Aktive Stellen laden
 $jobsList = [];
 if ($isLoggedIn && $dbOnline) {
     try {
-        $stmt = $db->query('SELECT * FROM jobs ORDER BY created_at DESC');
+        $stmt = $db->query('SELECT id, title, location, workdays, startDate FROM jobs ORDER BY created_at DESC');
         $jobsList = $stmt->fetchAll();
     } catch (PDOException $e) {
-        $actionError = 'Stellen konnten nicht geladen werden: ' . htmlspecialchars($e->getMessage());
+        error_log('Vemaro Admin list failed (SQLSTATE: ' . (string) $e->getCode() . ').');
+        $actionError = 'Stellenangebote konnten derzeit nicht aus der Datenbank geladen werden.';
     }
 }
 ?>
@@ -186,746 +413,414 @@ if ($isLoggedIn && $dbOnline) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Vemaro Admin-Portal – Stellenverwaltung</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    
-    <style>
-        /* Überschreiben der Scroll-Reveal-Deckkraft für das Admin-Portal, da script.js hier nicht geladen wird */
-        .glass-card {
-            opacity: 1 !important;
-            transform: none !important;
-        }
-
-        /* Hover-Effekt für den KI-Button */
-        #openAiPromptBtn:hover {
-            transform: scale(1.08) rotate(3deg);
-            box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.6);
-            border-color: var(--accent-bright) !important;
-        }
-
-        /* Formular-Layout im Admin-Portal optimieren (Breite und Stapelung) */
-        .admin-card .form-row {
-            grid-template-columns: 1fr;
-        }
-        .admin-card input,
-        .admin-card select,
-        .admin-card textarea {
-            width: 100%;
-        }
-
-        /* Benutzerdefinierter Modal-Hintergrund */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 2000;
-            background: rgba(2, 2, 3, 0.85);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            transition: opacity var(--transition-smooth);
-            pointer-events: none;
-        }
-
-        .modal-backdrop.show {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        /* Modal-Karte */
-        .modal-card {
-            max-width: 480px;
-            width: calc(100% - 32px);
-            padding: 40px 32px;
-            text-align: center;
-            transform: translateY(20px) scale(0.95);
-            transition: transform var(--transition-spring);
-            box-shadow: var(--glass-shadow-lg);
-            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-        }
-
-        .modal-backdrop.show .modal-card {
-            transform: translateY(0) scale(1);
-        }
-
-        /* Modal-Elemente */
-        .modal-icon {
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            background: rgba(239, 68, 68, 0.1);
-            color: #ef4444;
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0 auto 24px;
-            border: 1px solid rgba(239, 68, 68, 0.25);
-            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
-        }
-
-        .modal-icon svg {
-            width: 32px;
-            height: 32px;
-        }
-
-        .modal-title {
-            font-family: var(--font-heading);
-            font-size: 1.6rem;
-            font-weight: 700;
-            margin-bottom: 12px;
-            color: #ffffff;
-        }
-
-        .modal-text {
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-            line-height: 1.6;
-            margin-bottom: 32px;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-        }
-
-        .modal-btn {
-            padding: 12px 24px;
-            font-size: 0.95rem;
-            min-width: 120px;
-            border-radius: var(--radius-sm);
-        }
-
-        /* Spezifische Styling-Erweiterungen für das Admin-Portal */
-        .admin-container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 120px 24px 80px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .admin-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 40px;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-
-        .db-status {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 99px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            border: 1px solid var(--border);
-        }
-
-        .status-indicator {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        .status-online {
-            background-color: #34d399;
-            box-shadow: 0 0 8px #10b981;
-        }
-
-        .status-offline {
-            background-color: #f87171;
-            box-shadow: 0 0 8px #ef4444;
-        }
-
-        .admin-grid {
-            display: grid;
-            grid-template-columns: 1.3fr 1fr;
-            gap: 30px;
-            align-items: start;
-        }
-
-        @media (max-width: 992px) {
-            .admin-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .admin-card {
-            padding: 32px;
-            margin-bottom: 30px;
-        }
-
-        .admin-title {
-            font-family: var(--font-heading);
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 24px;
-            color: #ffffff;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 12px;
-        }
-
-        .login-card {
-            max-width: 450px;
-            margin: 150px auto 0;
-            padding: 40px;
-            text-align: center;
-        }
-
-        .login-logo {
-            margin: 0 auto 30px;
-            filter: brightness(0) invert(1);
-            height: 60px;
-            width: auto;
-        }
-
-        .alert {
-            padding: 14px 20px;
-            border-radius: var(--radius-sm);
-            margin-bottom: 24px;
-            font-size: 0.95rem;
-            line-height: 1.5;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .alert-error {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            color: #fca5a5;
-        }
-
-        .alert-success {
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            color: #a7f3d0;
-        }
-
-        .job-table-wrap {
-            overflow-x: auto;
-        }
-
-        .job-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 0.95rem;
-        }
-
-        .job-table th, .job-table td {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .job-table th {
-            font-family: var(--font-heading);
-            font-weight: 600;
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .job-table tbody tr:hover {
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .btn-delete {
-            background: rgba(239, 68, 68, 0.15);
-            color: #f87171;
-            padding: 8px 16px;
-            border-radius: var(--radius-sm);
-            font-size: 0.85rem;
-            font-weight: 600;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            cursor: pointer;
-            transition: all var(--transition-fast);
-        }
-
-        .btn-delete:hover {
-            background: #ef4444;
-            color: #ffffff;
-            border-color: #ef4444;
-            transform: scale(1.03);
-        }
-
-        .checkbox-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            margin-top: 8px;
-            margin-bottom: 16px;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-        }
-
-        .checkbox-item input {
-            cursor: pointer;
-            accent-color: var(--accent);
-            width: 18px;
-            height: 18px;
-        }
-
-        .textarea-hint {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-top: -6px;
-            margin-bottom: 12px;
-            display: block;
-        }
-
-        .db-troubleshoot {
-            margin-top: 20px;
-            padding: 20px;
-            background: rgba(239, 68, 68, 0.05);
-            border-radius: var(--radius-md);
-            border: 1px dashed rgba(239, 68, 68, 0.3);
-            font-size: 0.9rem;
-        }
-
-        .db-troubleshoot h4 {
-            color: #f87171;
-            margin-top: 0;
-            margin-bottom: 10px;
-        }
-
-        .db-troubleshoot ol {
-            padding-left: 20px;
-            margin-bottom: 0;
-            line-height: 1.6;
-        }
-
-        .logout-link {
-            padding: 10px 20px;
-            border-radius: var(--radius-sm);
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border);
-            font-size: 0.9rem;
-            font-weight: 600;
-            transition: all var(--transition-fast);
-        }
-
-        .logout-link:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-
-        .btn-full {
-            width: 100%;
-            justify-content: center;
-        }
-    </style>
-    <link rel="icon" type="image/png" href="Bilder/Logo.png">
+    <link rel="icon" type="image/svg+xml" href="brand/favicon.svg">
+    <link rel="stylesheet" href="assets/css/admin.css">
 </head>
-<body>
+<body class="admin-body">
 
-    <!-- Animierter Mesh-Hintergrund -->
-    <div class="mesh-bg" aria-hidden="true">
-        <div class="mesh-blob blob-1"></div>
-        <div class="mesh-blob blob-2"></div>
-        <div class="mesh-blob blob-3"></div>
-        <div class="mesh-blob blob-4"></div>
-    </div>
+<?php if (!$isLoggedIn): ?>
+    <main class="admin-auth-wrap">
+        <section class="admin-card admin-auth-card" aria-labelledby="adminLoginHeading">
+            <a href="index.html" class="admin-brand-link" aria-label="Zur Vemaro Startseite">
+                <img src="brand/vemaro-logo.svg" alt="Vemaro" class="admin-logo" width="144" height="36">
+            </a>
 
-    <?php if (!$isLoggedIn): ?>
-        <!-- LOGIN-ANSICHT -->
-        <main>
-            <div class="glass-card login-card">
-                <div class="card-shine"></div>
-                <img src="Bilder/Logo.png" alt="Vemaro Logo" class="login-logo">
-                
-                <h1 style="font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 24px;">Admin-Portal Login</h1>
+            <h1 id="adminLoginHeading" class="admin-auth-title">Admin-Portal</h1>
+            <p class="admin-auth-subtitle">Stellenangebote verwalten</p>
 
-                <?php if ($loginError !== ''): ?>
-                    <div class="alert alert-error"><?php echo htmlspecialchars($loginError); ?></div>
-                <?php endif; ?>
-
-                <form method="post" action="vemaro-admin-portal.php" novalidate>
-                    <input type="hidden" name="action" value="login">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
-                    
-                    <div class="form-group" style="text-align: left; margin-bottom: 24px;">
-                        <label for="adminPassword">Passwort eingeben</label>
-                        <input type="password" id="adminPassword" name="password" placeholder="••••••••••••" required autofocus style="width: 100%;">
-                    </div>
-                    
-                    <button type="submit" class="btn btn-primary btn-full">Einloggen</button>
-                </form>
-            </div>
-        </main>
-    <?php else: ?>
-        <!-- ADMIN-DASHBOARD -->
-        <header>
-            <nav class="glass-nav" id="navbar" aria-label="Admin Navigation" style="position: absolute;">
-                <div class="nav-container">
-                    <a href="index.html" class="nav-logo" aria-label="Vemaro Startseite">
-                        <img src="Bilder/Logo.png" alt="Vemaro Logo" class="nav-logo-img" width="120" height="48">
-                    </a>
-                    <span style="font-weight: 700; font-family: var(--font-heading); font-size: 1.1rem; color: #ffffff;">Admin-Portal</span>
-                    <a href="vemaro-admin-portal.php?action=logout" class="logout-link">Abmelden</a>
-                </div>
-            </nav>
-        </header>
-
-        <main class="admin-container">
-            <div class="admin-header">
-                <div>
-                    <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800; margin-bottom: 8px;">Stellenangebote verwalten</h1>
-                    <p style="color: var(--text-secondary); margin: 0;">Hier können Sie neue Jobs anlegen und bestehende Angebote löschen.</p>
-                </div>
-                <div>
-                    <div class="db-status">
-                        <span class="status-indicator <?php echo $dbOnline ? 'status-online' : 'status-offline'; ?>"></span>
-                        <span><?php echo $dbOnline ? 'Mit Datenbank verbunden' : 'Keine Datenbankverbindung'; ?></span>
-                    </div>
-                </div>
-            </div>
-
-            <?php if ($actionError !== ''): ?>
-                <div class="alert alert-error"><?php echo htmlspecialchars($actionError); ?></div>
-            <?php endif; ?>
-            <?php if ($actionSuccess !== ''): ?>
-                <div class="alert alert-success"><?php echo htmlspecialchars($actionSuccess); ?></div>
+            <?php if ($loginNotice !== ''): ?>
+                <div class="admin-alert admin-alert--info" role="status"><?php echo e($loginNotice); ?></div>
             <?php endif; ?>
 
-            <?php if (!$dbOnline): ?>
-                <!-- FEHLENDE DATENBANKVERBINDUNG -->
-                <div class="glass-card admin-card" style="border-color: rgba(239, 68, 68, 0.3);">
-                    <div class="card-shine"></div>
-                    <h2 class="admin-title" style="color: #f87171; border-color: rgba(239, 68, 68, 0.2);">Datenbank offline</h2>
-                    <p>Das Admin-Portal benötigt eine aktive MySQL-Datenbank. Bitte führen Sie folgende Schritte durch:</p>
-                    <div class="db-troubleshoot">
-                        <h4>Fehlerbehebung für lokale Entwicklung (XAMPP):</h4>
-                        <ol>
-                            <li>Starten Sie <strong>Apache</strong> und <strong>MySQL</strong> im XAMPP Control Panel.</li>
-                            <li>Öffnen Sie <strong>MySQL Workbench</strong> und importieren Sie die Datei <a href="file:///Users/leardmucolli/Desktop/LUANA/Vemaro/schema.sql" style="color: #3b82f6; text-decoration: underline;">schema.sql</a>.</li>
-                            <li>Überprüfen Sie die Konfiguration in <a href="file:///Users/leardmucolli/Desktop/LUANA/Vemaro/handler/config.php" style="color: #3b82f6; text-decoration: underline;">handler/config.php</a> (DB_HOST, DB_NAME, DB_USER, DB_PASS).</li>
-                        </ol>
-                        <h4 style="margin-top: 15px;">Fehlerbehebung für Produktion (IONOS):</h4>
-                        <ol>
-                            <li>Erstellen Sie im IONOS Kundencenter eine neue MySQL-Datenbank.</li>
-                            <li>Tragen Sie die von IONOS vergebenen Zugangsdaten in <a href="file:///Users/leardmucolli/Desktop/LUANA/Vemaro/handler/config.php" style="color: #3b82f6; text-decoration: underline;">handler/config.php</a> ein.</li>
-                            <li>Importieren Sie die Tabellenstruktur aus <a href="file:///Users/leardmucolli/Desktop/LUANA/Vemaro/schema.sql" style="color: #3b82f6; text-decoration: underline;">schema.sql</a> über phpMyAdmin von IONOS.</li>
-                        </ol>
-                    </div>
+            <?php if (!$isConfigured): ?>
+                <div class="admin-alert admin-alert--warning" role="alert">
+                    <strong>Ersteinrichtung erforderlich</strong>
+                    <p>Der Zugang ist deaktiviert, solange kein Passwort-Hash konfiguriert wurde.</p>
+                    <ol class="admin-setup-list">
+                        <li>Führen Sie lokal <code>php scripts/generate-admin-hash.php</code> aus.</li>
+                        <li>Kopieren Sie <code>handler/config.example.php</code> nach <code>handler/config.local.php</code>.</li>
+                        <li>Tragen Sie den erzeugten Hash bei <code>ADMIN_PASSWORD_HASH</code> ein (alternativ über die Umgebungsvariable <code>VEMARO_ADMIN_PASSWORD_HASH</code>).</li>
+                    </ol>
                 </div>
             <?php else: ?>
-                <!-- ADMIN-OBERFLÄCHE -->
-                <div class="admin-grid">
-                    
-                    <!-- LINKSEITE: AKTUELLE STELLENANGEBOTE -->
-                    <div class="glass-card admin-card">
-                        <div class="card-shine"></div>
-                        <h2 class="admin-title">Aktive Stellenangebote</h2>
-                        
-                        <?php if (empty($jobsList)): ?>
-                            <p style="color: var(--text-secondary); text-align: center; padding: 40px 0;">Aktuell sind keine Stellen in der Datenbank vorhanden.</p>
-                        <?php else: ?>
-                            <div class="job-table-wrap">
-                                <table class="job-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Referenz-ID</th>
-                                            <th>Titel</th>
-                                            <th>Ort</th>
-                                            <th style="text-align: right;">Aktion</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($jobsList as $job): ?>
-                                            <tr>
-                                                <td style="font-weight: 600; color: var(--accent-bright);"><?php echo htmlspecialchars($job['id']); ?></td>
-                                                <td><strong><?php echo htmlspecialchars($job['title']); ?></strong></td>
-                                                <td style="color: var(--text-secondary); font-size: 0.88rem;"><?php echo htmlspecialchars(mb_strimwidth($job['location'], 0, 45, '...')); ?></td>
-                                                <td style="text-align: right;">
-                                                    <form class="delete-job-form" method="post" action="vemaro-admin-portal.php">
-                                                        <input type="hidden" name="action" value="delete">
-                                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
-                                                        <input type="hidden" name="job_id" value="<?php echo htmlspecialchars($job['id']); ?>">
-                                                        <button type="button" class="btn-delete delete-trigger-btn" data-job-id="<?php echo htmlspecialchars($job['id']); ?>">Löschen</button>
-                                                    </form>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <?php endif; ?>
+                <?php if ($loginError !== ''): ?>
+                    <div class="admin-alert admin-alert--error" role="alert"><?php echo e($loginError); ?></div>
+                <?php endif; ?>
+
+                <form method="post" action="vemaro-admin-portal.php" class="admin-form" novalidate>
+                    <input type="hidden" name="action" value="login">
+                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+
+                    <div class="admin-field">
+                        <label for="adminPassword" class="admin-label">Passwort</label>
+                        <input
+                            type="password"
+                            id="adminPassword"
+                            name="password"
+                            class="admin-input"
+                            autocomplete="current-password"
+                            required
+                            autofocus
+                        >
                     </div>
 
-                    <!-- RECHTSEITE: NEUE STELLE ERSTELLEN -->
-                    <div class="glass-card admin-card">
-                        <div class="card-shine"></div>
-                        <h2 class="admin-title" style="display: flex; justify-content: space-between; align-items: center;">
-                            <span>Stelle hinzufügen</span>
-                            <button type="button" class="ai-prompt-trigger-btn" id="openAiPromptBtn" title="KI-Prompt Generator" style="background-image: url('Bilder/ai_button.jpg'); background-repeat: no-repeat; background-position: center center; background-size: cover; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(var(--accent-rgb), 0.40); cursor: pointer; transition: all var(--transition-smooth); box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.25); padding: 0;">
-                            </button>
-                        </h2>
-                        
-                        <form class="contact-form" method="post" action="vemaro-admin-portal.php" novalidate>
-                            <input type="hidden" name="action" value="add">
-                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="jobId">Referenz-ID *</label>
-                                    <input type="text" id="jobId" name="job_id" placeholder="z. B. JOB-WV-001" required value="<?php echo htmlspecialchars($_POST['job_id'] ?? ''); ?>">
-                                </div>
-                                <div class="form-group">
-                                    <label for="title">Job-Titel *</label>
-                                    <input type="text" id="title" name="title" placeholder="z. B. Warenverräumer (m/w/d)" required value="<?php echo htmlspecialchars($_POST['title'] ?? ''); ?>">
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="location">Einsatzort *</label>
-                                    <input type="text" id="location" name="location" placeholder="z. B. Bremen und Umgebung" required value="<?php echo htmlspecialchars($_POST['location'] ?? ''); ?>">
-                                </div>
-                                <div class="form-group">
-                                    <label for="workdays">Arbeitstage *</label>
-                                    <input type="text" id="workdays" name="workdays" placeholder="z. B. Mo-Sa" required value="<?php echo htmlspecialchars($_POST['workdays'] ?? 'Mo-Sa'); ?>">
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="startDate">Startdatum *</label>
-                                    <input type="text" id="startDate" name="startDate" placeholder="z. B. ab sofort" required value="<?php echo htmlspecialchars($_POST['startDate'] ?? 'ab sofort'); ?>">
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Anstellungsarten *</label>
-                                <div class="checkbox-group">
-                                    <?php
-                                    $defaultTypes = ['Minijob', 'Teilzeit', 'Werkstudent', 'Vollzeit'];
-                                    $selectedTypes = $_POST['employmentTypes'] ?? ['Minijob', 'Teilzeit', 'Werkstudent', 'Vollzeit'];
-                                    foreach ($defaultTypes as $type):
-                                        $checked = in_array($type, $selectedTypes) ? 'checked' : '';
-                                    ?>
-                                        <label class="checkbox-item">
-                                            <input type="checkbox" name="employmentTypes[]" value="<?php echo $type; ?>" <?php echo $checked; ?>>
-                                            <span><?php echo $type; ?></span>
-                                        </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="description">Kurzbeschreibung *</label>
-                                <textarea id="description" name="description" placeholder="Beschreiben Sie die Stelle in 2-3 Sätzen..." rows="3" required><?php echo htmlspecialchars($_POST['description'] ?? ''); ?></textarea>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="tasks">Aufgaben (Ein Punkt pro Zeile) *</label>
-                                <textarea id="tasks" name="tasks" placeholder="Verräumen von Waren&#10;Pflege der Regalflächen&#10;Kontrolle von Frische" rows="4" required><?php echo htmlspecialchars($_POST['tasks'] ?? ''); ?></textarea>
-                                <span class="textarea-hint">Drücken Sie ENTER für einen neuen Aufzählungspunkt.</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="requirements">Anforderungen (Ein Punkt pro Zeile) *</label>
-                                <textarea id="requirements" name="requirements" placeholder="Teamfähigkeit und Zuverlässigkeit&#10;Körperliche Fitness&#10;Sehr gute Deutschkenntnisse" rows="4" required><?php echo htmlspecialchars($_POST['requirements'] ?? ''); ?></textarea>
-                                <span class="textarea-hint">Drücken Sie ENTER für einen neuen Aufzählungspunkt.</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="benefits">Vorteile / Wir bieten (Ein Punkt pro Zeile) *</label>
-                                <textarea id="benefits" name="benefits" placeholder="Faire und pünktliche Bezahlung&#10;Unbefristeter Arbeitsvertrag&#10;Persönlicher Ansprechpartner" rows="4" required><?php echo htmlspecialchars($_POST['benefits'] ?? ''); ?></textarea>
-                                <span class="textarea-hint">Drücken Sie ENTER für einen neuen Aufzählungspunkt.</span>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 10px;">Stelle anlegen</button>
-                        </form>
-                    </div>
-
-                </div>
+                    <button type="submit" class="admin-btn admin-btn--primary admin-btn--full">Anmelden</button>
+                </form>
             <?php endif; ?>
-        </main>
-    <?php endif; ?>
 
-    <!-- Benutzerdefiniertes Modal zur Löschbestätigung -->
-    <div id="deleteConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
-        <div class="glass-card modal-card">
-            <div class="card-shine"></div>
-            <div class="modal-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
-            </div>
-            <h3 class="modal-title" id="modalTitle">Stelle löschen?</h3>
-            <p class="modal-text" id="modalDesc">Möchten Sie die Stelle <strong id="deleteJobIdText" style="color: var(--accent-bright);"></strong> wirklich unwiderruflich löschen?</p>
-            <div class="modal-actions">
-                <button type="button" class="btn btn-secondary modal-btn" id="cancelDeleteBtn">Abbrechen</button>
-                <button type="button" class="btn btn-primary modal-btn" id="confirmDeleteBtn" style="background: linear-gradient(135deg, #ef4444, #dc2626); border: none; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);">Löschen</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Benutzerdefiniertes Modal für den KI-Prompt-Generator -->
-    <div id="aiPromptModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle" aria-describedby="aiModalDesc">
-        <div class="glass-card modal-card" style="max-width: 600px;">
-            <div class="card-shine"></div>
-            <h3 class="modal-title" id="aiModalTitle">KI-Prompt Generator</h3>
-            <p class="modal-text" id="aiModalDesc" style="margin-bottom: 20px;">Geben Sie einen Jobtitel ein, um einen perfekt optimierten Prompt für ChatGPT, Gemini & Co. zu generieren.</p>
-            
-            <div class="form-group" style="text-align: left; margin-bottom: 20px;">
-                <label for="aiJobInput">Gewünschter Jobtitel *</label>
-                <input type="text" id="aiJobInput" placeholder="z. B. Kommissionierer (m/w/d)" style="width: 100%;">
+            <p class="admin-back-link">
+                <a href="index.html">Zurück zur Website</a>
+            </p>
+        </section>
+    </main>
+<?php else: ?>
+    <header class="admin-topbar">
+        <div class="admin-topbar-inner">
+            <div class="admin-topbar-brand">
+                <a href="index.html" class="admin-brand-link" aria-label="Zur Vemaro Startseite">
+                    <img src="brand/vemaro-logo.svg" alt="Vemaro" class="admin-logo" width="132" height="33">
+                </a>
+                <span class="admin-topbar-divider" aria-hidden="true"></span>
+                <span class="admin-topbar-label">Admin-Portal</span>
             </div>
 
-            <div class="form-group" style="text-align: left; margin-bottom: 20px;">
-                <label for="aiPromptOutput">Generierter Prompt</label>
-                <textarea id="aiPromptOutput" readonly style="width: 100%; height: 240px; font-family: monospace; font-size: 0.85rem; padding: 12px; background: #020203; color: #34d399; border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm); resize: none;"></textarea>
-            </div>
-
-            <div class="modal-actions">
-                <button type="button" class="btn btn-secondary modal-btn" id="closeAiModalBtn">Schließen</button>
-                <button type="button" class="btn btn-primary modal-btn" id="copyAiPromptBtn" style="background: var(--accent); border: none;">Prompt kopieren</button>
+            <div class="admin-topbar-actions">
+                <a href="karriere.html" class="admin-link-muted">Karriereseite ansehen</a>
+                <form method="post" action="vemaro-admin-portal.php" class="admin-inline-form">
+                    <input type="hidden" name="action" value="logout">
+                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                    <button type="submit" class="admin-btn admin-btn--secondary">Abmelden</button>
+                </form>
             </div>
         </div>
-    </div>
+    </header>
 
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // --- Löschbestätigungs-Modal ---
-        var deleteButtons = document.querySelectorAll('.delete-trigger-btn');
-        var deleteModal = document.getElementById('deleteConfirmModal');
+    <main class="admin-container">
+        <div class="admin-page-header">
+            <div>
+                <h1 class="admin-page-title">Stellenangebote verwalten</h1>
+                <p class="admin-page-subtitle">Neue Positionen veröffentlichen oder bestehende Ausschreibungen entfernen.</p>
+            </div>
+            <div class="admin-status-badge <?php echo $dbOnline ? 'admin-status-badge--online' : 'admin-status-badge--offline'; ?>" role="status">
+                <span class="admin-status-dot" aria-hidden="true"></span>
+                <span><?php echo $dbOnline ? 'Datenbank verbunden' : 'Datenbank offline (Fallback aktiv)'; ?></span>
+            </div>
+        </div>
+
+        <?php if ($actionError !== ''): ?>
+            <div class="admin-alert admin-alert--error" role="alert"><?php echo e($actionError); ?></div>
+        <?php endif; ?>
+        <?php if ($actionSuccess !== ''): ?>
+            <div class="admin-alert admin-alert--success" role="status"><?php echo e($actionSuccess); ?></div>
+        <?php endif; ?>
+
+        <?php if (!$dbOnline): ?>
+            <section class="admin-card admin-card--notice" aria-labelledby="dbOfflineTitle">
+                <h2 id="dbOfflineTitle" class="admin-section-title">Keine Datenbankverbindung</h2>
+                <p>Die MySQL-Datenbank ist derzeit nicht konfiguriert oder nicht erreichbar. Zum Bearbeiten von Stellenangeboten ist eine aktive Verbindung erforderlich.</p>
+                <p class="admin-fallback-note">Hinweis: Die Datei <code>jobs.json</code> bleibt auf der öffentlichen Karriereseite weiterhin schreibgeschützt als Fallback aktiv.</p>
+
+                <div class="admin-setup-box">
+                    <h3>Einrichtung auf IONOS</h3>
+                    <ol class="admin-setup-list">
+                        <li>Legen Sie im IONOS Kundencenter eine MySQL-Datenbank an.</li>
+                        <li>Importieren Sie die Tabellenstruktur aus <code>schema.sql</code> über phpMyAdmin.</li>
+                        <li>Kopieren Sie <code>handler/config.example.php</code> nach <code>handler/config.local.php</code> und tragen Sie die Zugangsdaten ein (alternativ über die Umgebungsvariablen <code>VEMARO_DB_*</code>).</li>
+                    </ol>
+                </div>
+            </section>
+        <?php else: ?>
+            <div class="admin-grid">
+                <section class="admin-card" aria-labelledby="activeJobsHeading">
+                    <h2 id="activeJobsHeading" class="admin-section-title">
+                        Aktive Stellenangebote
+                        <span class="admin-count-pill"><?php echo count($jobsList); ?></span>
+                    </h2>
+
+                    <?php if (empty($jobsList)): ?>
+                        <p class="admin-empty-state">Derzeit sind keine Stellen in der Datenbank hinterlegt.</p>
+                    <?php else: ?>
+                        <div class="admin-table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Titel</th>
+                                        <th scope="col">Einsatzort</th>
+                                        <th scope="col" class="admin-col-actions">Aktion</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($jobsList as $job): ?>
+                                        <tr>
+                                            <td class="admin-cell-id"><?php echo e($job['id']); ?></td>
+                                            <td class="admin-cell-title"><?php echo e($job['title']); ?></td>
+                                            <td class="admin-cell-muted"><?php echo e(mb_strimwidth((string) $job['location'], 0, 52, '…', 'UTF-8')); ?></td>
+                                            <td class="admin-col-actions">
+                                                <form method="post" action="vemaro-admin-portal.php" class="admin-delete-form">
+                                                    <input type="hidden" name="action" value="delete">
+                                                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                                    <input type="hidden" name="job_id" value="<?php echo e($job['id']); ?>">
+                                                    <button
+                                                        type="button"
+                                                        class="admin-btn admin-btn--danger admin-delete-btn"
+                                                        data-job-id="<?php echo e($job['id']); ?>"
+                                                        data-job-title="<?php echo e($job['title']); ?>"
+                                                    >Löschen</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                </section>
+
+                <section class="admin-card" aria-labelledby="addJobHeading">
+                    <h2 id="addJobHeading" class="admin-section-title">Neue Stelle veröffentlichen</h2>
+
+                    <form method="post" action="vemaro-admin-portal.php" class="admin-form" novalidate>
+                        <input type="hidden" name="action" value="add">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+
+                        <div class="admin-form-row">
+                            <div class="admin-field">
+                                <label for="jobId" class="admin-label">Referenz-ID *</label>
+                                <input
+                                    type="text"
+                                    id="jobId"
+                                    name="job_id"
+                                    class="admin-input"
+                                    placeholder="z. B. JOB-WV-004"
+                                    pattern="[A-Za-z0-9\-]{3,50}"
+                                    maxlength="50"
+                                    required
+                                    value="<?php echo e($formValues['job_id']); ?>"
+                                >
+                                <span class="admin-hint">Großbuchstaben, Ziffern und Bindestriche (3–50 Zeichen).</span>
+                            </div>
+
+                            <div class="admin-field">
+                                <label for="title" class="admin-label">Job-Titel *</label>
+                                <input
+                                    type="text"
+                                    id="title"
+                                    name="title"
+                                    class="admin-input"
+                                    placeholder="z. B. Warenverräumer (m/w/d)"
+                                    maxlength="255"
+                                    required
+                                    value="<?php echo e($formValues['title']); ?>"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="admin-form-row">
+                            <div class="admin-field">
+                                <label for="location" class="admin-label">Einsatzort *</label>
+                                <input
+                                    type="text"
+                                    id="location"
+                                    name="location"
+                                    class="admin-input"
+                                    placeholder="z. B. Bremen und Umgebung"
+                                    maxlength="255"
+                                    required
+                                    value="<?php echo e($formValues['location']); ?>"
+                                >
+                            </div>
+
+                            <div class="admin-field">
+                                <label for="workdays" class="admin-label">Arbeitstage *</label>
+                                <input
+                                    type="text"
+                                    id="workdays"
+                                    name="workdays"
+                                    class="admin-input"
+                                    placeholder="z. B. Mo-Sa"
+                                    maxlength="100"
+                                    required
+                                    value="<?php echo e($formValues['workdays']); ?>"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="startDate" class="admin-label">Startdatum *</label>
+                            <input
+                                type="text"
+                                id="startDate"
+                                name="startDate"
+                                class="admin-input"
+                                placeholder="z. B. ab sofort"
+                                maxlength="100"
+                                required
+                                value="<?php echo e($formValues['startDate']); ?>"
+                            >
+                        </div>
+
+                        <fieldset class="admin-fieldset">
+                            <legend class="admin-label">Anstellungsarten *</legend>
+                            <div class="admin-checkbox-group">
+                                <?php foreach (ALLOWED_EMPLOYMENT_TYPES as $type): ?>
+                                    <?php $checked = in_array($type, $formValues['employmentTypes'], true); ?>
+                                    <label class="admin-checkbox">
+                                        <input
+                                            type="checkbox"
+                                            name="employmentTypes[]"
+                                            value="<?php echo e($type); ?>"
+                                            <?php echo $checked ? 'checked' : ''; ?>
+                                        >
+                                        <span><?php echo e($type); ?></span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </fieldset>
+
+                        <div class="admin-field">
+                            <label for="description" class="admin-label">Kurzbeschreibung *</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                class="admin-textarea"
+                                rows="3"
+                                maxlength="4000"
+                                placeholder="Kurze Beschreibung der Position…"
+                                required
+                            ><?php echo e($formValues['description']); ?></textarea>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="tasks" class="admin-label">Aufgaben (eine pro Zeile) *</label>
+                            <textarea
+                                id="tasks"
+                                name="tasks"
+                                class="admin-textarea"
+                                rows="4"
+                                placeholder="Verräumen von Waren&#10;Pflege der Regalflächen"
+                                required
+                            ><?php echo e($formValues['tasks']); ?></textarea>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="requirements" class="admin-label">Anforderungen (eine pro Zeile) *</label>
+                            <textarea
+                                id="requirements"
+                                name="requirements"
+                                class="admin-textarea"
+                                rows="4"
+                                placeholder="Teamfähigkeit und Zuverlässigkeit&#10;Körperliche Belastbarkeit"
+                                required
+                            ><?php echo e($formValues['requirements']); ?></textarea>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="benefits" class="admin-label">Vorteile (einer pro Zeile) *</label>
+                            <textarea
+                                id="benefits"
+                                name="benefits"
+                                class="admin-textarea"
+                                rows="4"
+                                placeholder="Faire und pünktliche Bezahlung&#10;Unbefristeter Arbeitsvertrag"
+                                required
+                            ><?php echo e($formValues['benefits']); ?></textarea>
+                        </div>
+
+                        <button type="submit" class="admin-btn admin-btn--primary admin-btn--full">Stelle veröffentlichen</button>
+                    </form>
+                </section>
+            </div>
+        <?php endif; ?>
+    </main>
+
+    <dialog id="deleteConfirmDialog" class="admin-dialog" aria-labelledby="deleteDialogTitle" aria-describedby="deleteDialogDesc">
+        <div class="admin-dialog-body">
+            <h2 id="deleteDialogTitle" class="admin-dialog-title">Stelle unwiderruflich löschen?</h2>
+            <p id="deleteDialogDesc" class="admin-dialog-text">
+                Möchten Sie die Ausschreibung <strong id="deleteJobTitleText"></strong> (<span id="deleteJobIdText"></span>) wirklich entfernen?
+            </p>
+            <div class="admin-dialog-actions">
+                <button type="button" class="admin-btn admin-btn--secondary" id="cancelDeleteBtn" autofocus>Abbrechen</button>
+                <button type="button" class="admin-btn admin-btn--danger-solid" id="confirmDeleteBtn">Endgültig löschen</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script nonce="<?php echo e($cspNonce); ?>">
+    (function () {
+        'use strict';
+
+        var dialog = document.getElementById('deleteConfirmDialog');
+        if (!dialog || typeof dialog.showModal !== 'function') {
+            return;
+        }
+
         var jobIdText = document.getElementById('deleteJobIdText');
-        var cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
-        var confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        var jobTitleText = document.getElementById('deleteJobTitleText');
+        var cancelBtn = document.getElementById('cancelDeleteBtn');
+        var confirmBtn = document.getElementById('confirmDeleteBtn');
         var activeForm = null;
+        var lastTrigger = null;
 
-        deleteButtons.forEach(function(button) {
-            button.addEventListener('click', function() {
-                var jobId = button.getAttribute('data-job-id');
+        document.querySelectorAll('.admin-delete-btn').forEach(function (button) {
+            button.addEventListener('click', function () {
                 activeForm = button.closest('form');
-                jobIdText.textContent = jobId;
-                deleteModal.classList.add('show');
-            });
-        });
-
-        function closeDeleteModal() {
-            deleteModal.classList.remove('show');
-            activeForm = null;
-        }
-
-        cancelDeleteBtn.addEventListener('click', closeDeleteModal);
-
-        // --- KI-Prompt-Modal ---
-        var aiModal = document.getElementById('aiPromptModal');
-        var openAiBtn = document.getElementById('openAiPromptBtn');
-        var closeAiBtn = document.getElementById('closeAiModalBtn');
-        var copyAiBtn = document.getElementById('copyAiPromptBtn');
-        var aiJobInput = document.getElementById('aiJobInput');
-        var aiPromptOutput = document.getElementById('aiPromptOutput');
-
-        function getAiPromptText(jobTitle) {
-            var title = jobTitle.trim() || '[Jobtitel]';
-            return 'Agiere als professioneller HR-Recruiter. Generiere ein detailliertes Stellenangebot für den Job: "' + title + '" im exakten Format wie folgt:\n\n' +
-                '[Job-Titel]\n' +
-                title + '\n\n' +
-                '[Kurzbeschreibung]\n' +
-                '(Schreibe eine Kurzbeschreibung der Stelle in 2-3 Sätzen für den Einstiegstext)\n\n' +
-                '[Aufgaben]\n' +
-                '(Liste die wichtigsten 5-6 Aufgaben für diese Stelle auf, jeweils in einer neuen Zeile, ohne Aufzählungszeichen oder Gedankenstriche)\n\n' +
-                '[Anforderungen]\n' +
-                '(Liste die wichtigsten 5-6 Anforderungen/Qualifikationen auf, jeweils in einer neuen Zeile, ohne Aufzählungszeichen oder Gedankenstriche)\n\n' +
-                '[Vorteile]\n' +
-                '(Liste die wichtigsten 5-6 Vorteile/Benefits für den Mitarbeiter auf, jeweils in einer neuen Zeile, ohne Aufzählungszeichen oder Gedankenstriche)\n\n' +
-                'Wichtig: Antworte ausschließlich in diesem Format. Schreibe keine zusätzliche Einleitung, kein "Gerne" oder Ähnliches, sondern fange sofort mit dem Format an, da ich es direkt in eine Datenbank einpflegen möchte. Trenne die Blöcke durch eine Leerzeile.';
-        }
-
-        if (openAiBtn && aiModal) {
-            openAiBtn.addEventListener('click', function() {
-                aiModal.classList.add('show');
-                aiJobInput.value = '';
-                aiPromptOutput.value = getAiPromptText('');
-                setTimeout(function() {
-                    aiJobInput.focus();
-                }, 100);
-            });
-        }
-
-        function closeAiModal() {
-            if (aiModal) {
-                aiModal.classList.remove('show');
-            }
-        }
-
-        if (closeAiBtn) {
-            closeAiBtn.addEventListener('click', closeAiModal);
-        }
-
-        if (aiJobInput) {
-            aiJobInput.addEventListener('input', function() {
-                aiPromptOutput.value = getAiPromptText(aiJobInput.value);
-            });
-        }
-
-        if (copyAiBtn && aiPromptOutput) {
-            copyAiBtn.addEventListener('click', function() {
-                aiPromptOutput.select();
-                aiPromptOutput.setSelectionRange(0, 99999);
-                navigator.clipboard.writeText(aiPromptOutput.value).then(function() {
-                    var originalText = copyAiBtn.textContent;
-                    copyAiBtn.textContent = 'Kopiert ✓';
-                    copyAiBtn.style.background = 'linear-gradient(135deg, #34d399, #10b981)';
-                    setTimeout(function() {
-                        copyAiBtn.textContent = originalText;
-                        copyAiBtn.style.background = '';
-                    }, 2000);
-                });
-            });
-        }
-
-        // --- Globale Event-Listener für Klicks außerhalb und Escape-Taste ---
-        window.addEventListener('click', function(e) {
-            if (e.target === deleteModal) {
-                closeDeleteModal();
-            }
-            if (e.target === aiModal) {
-                closeAiModal();
-            }
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                if (deleteModal.classList.contains('show')) {
-                    closeDeleteModal();
+                lastTrigger = button;
+                if (jobIdText) {
+                    jobIdText.textContent = button.getAttribute('data-job-id') || '';
                 }
-                if (aiModal && aiModal.classList.contains('show')) {
-                    closeAiModal();
+                if (jobTitleText) {
+                    jobTitleText.textContent = button.getAttribute('data-job-title') || '';
                 }
+                dialog.showModal();
+            });
+        });
+
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function () {
+                dialog.close();
+            });
+        }
+
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', function () {
+                if (activeForm) {
+                    var formToSubmit = activeForm;
+                    activeForm = null;
+                    dialog.close();
+                    formToSubmit.submit();
+                }
+            });
+        }
+
+        dialog.addEventListener('click', function (event) {
+            if (event.target !== dialog) {
+                return;
+            }
+            var rect = dialog.getBoundingClientRect();
+            var inside = (
+                event.clientX >= rect.left &&
+                event.clientX <= rect.right &&
+                event.clientY >= rect.top &&
+                event.clientY <= rect.bottom
+            );
+            if (!inside) {
+                dialog.close();
             }
         });
 
-        confirmDeleteBtn.addEventListener('click', function() {
-            if (activeForm) {
-                activeForm.submit();
+        dialog.addEventListener('close', function () {
+            if (lastTrigger && typeof lastTrigger.focus === 'function') {
+                lastTrigger.focus();
             }
+            lastTrigger = null;
         });
-    });
+    })();
     </script>
+<?php endif; ?>
 
 </body>
 </html>
