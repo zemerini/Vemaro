@@ -1,0 +1,24 @@
+# Dependencies & Build
+node_modules/
+dist/
+.vite/
+
+# Local secrets & environment
+.env
+.env.*
+handler/config.local.php
+
+# Runtime storage & logs
+storage/.ratelimit/*.json
+storage/.emails/*.log
+uploads/.ratelimit/*.json
+uploads/.emails/*.log
+uploads/applications/**
+!uploads/applications/
+
+# OS & Editor noise
+.DS_Store
+**/.DS_Store
+*.swp
+*.swo
+Thumbs.db
