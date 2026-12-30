@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-label="Architekturmodell eines modernen Einzelhandelspavillons mit Kassen-, Waren-, Lager- und Reinigungszonen">
+  <title>Vemaro Retail Pavilion</title>
+  <defs>
+    <linearGradient id="hb-shadow" x1="160" y1="360" x2="640" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B9C3D4" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#B9C3D4" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="hb-glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EEF3FF" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#D5E0FA" stop-opacity="0.52"/>
+    </linearGradient>
+    <linearGradient id="hb-floor" x1="200" y1="260" x2="620" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F4F9"/>
+    </linearGradient>
+    <linearGradient id="hb-sheen" x1="280" y1="415" x2="430" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#245BFF" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft studio ground shadow -->
+  <polygon points="400,538 710,384 686,370 400,514 114,370 90,384" fill="url(#hb-shadow)"/>
+  <polygon points="400,552 722,390 698,378 400,528 102,378 78,390" fill="#B9C3D4" fill-opacity="0.12"/>
+
+  <!-- Architectural Plinth Base -->
+  <g stroke="#C4CDD9" stroke-width="0.9" stroke-linejoin="round">
+    <polygon points="400,196 686,339 400,482 114,339" fill="#FAFBFD"/>
+    <polygon points="114,339 400,482 400,508 114,365" fill="#E9EDF3"/>
+    <polygon points="400,482 686,339 686,365 400,508" fill="#D2DAE6"/>
+  </g>
+
+  <!-- Interior polished floor slab -->
+  <polygon points="400,206 664,338 400,470 136,338" fill="url(#hb-floor)" stroke="#DDE3EC" stroke-width="0.9"/>
+
+  <!-- Subtle architectural floor grid lines -->
+  <g stroke="#E3E8F0" stroke-width="0.75">
+    <line x1="356" y1="228" x2="620" y2="360"/>
+    <line x1="312" y1="250" x2="576" y2="382"/>
+    <line x1="268" y1="272" x2="532" y2="404"/>
+    <line x1="224" y1="294" x2="488" y2="426"/>
+    <line x1="180" y1="316" x2="444" y2="448"/>
+    <line x1="444" y1="228" x2="180" y2="360"/>
+    <line x1="488" y1="250" x2="224" y2="382"/>
+    <line x1="532" y1="272" x2="268" y2="404"/>
+    <line x1="576" y1="294" x2="312" y2="426"/>
+    <line x1="620" y1="316" x2="356" y2="448"/>
+  </g>
+
+  <!-- Subtle Electric Blue aisle guide line on floor -->
+  <polyline points="282,404 402,344 516,401" stroke="#245BFF" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+  <!-- Back-left & Back-right cutaway architectural walls -->
+  <g stroke="#C4CDD9" stroke-width="0.9" stroke-linejoin="round">
+    <!-- Left interior wall -->
+    <polygon points="136,338 400,206 400,98 136,230" fill="#F2F5FA"/>
+    <polygon points="136,338 122,331 122,223 136,230" fill="#DDE3EC"/>
+    <!-- Right interior wall -->
+    <polygon points="400,206 664,338 664,230 400,98" fill="#E9EDF3"/>
+    <polygon points="664,338 678,331 678,223 664,230" fill="#C8D0DC"/>
+    <!-- Clerestory wall window strips -->
+    <polygon points="154,242 382,128 382,150 154,264" fill="url(#hb-glass)" stroke="#B8C7E8" stroke-width="0.8"/>
+    <polygon points="418,128 646,242 646,264 418,150" fill="url(#hb-glass)" stroke="#B8C7E8" stroke-width="0.8"/>
+    <!-- Mullions on back walls -->
+    <line x1="210" y1="214" x2="210" y2="236" stroke="#B8C7E8"/>
+    <line x1="268" y1="185" x2="268" y2="207" stroke="#B8C7E8"/>
+    <line x1="326" y1="156" x2="326" y2="178" stroke="#B8C7E8"/>
+    <line x1="474" y1="156" x2="474" y2="178" stroke="#B8C7E8"/>
+    <line x1="532" y1="185" x2="532" y2="207" stroke="#B8C7E8"/>
+    <line x1="590" y1="214" x2="590" y2="236" stroke="#B8C7E8"/>
+  </g>
+
+  <!-- ZONE 3: Warehouse Pallet Racking (Rear-Right) -->
+  <g id="zone-warehouse" stroke-linejoin="round">
+    <!-- Rack uprights -->
+    <g stroke="#1C212B" stroke-width="2">
+      <line x1="472" y1="292" x2="472" y2="196"/>
+      <line x1="506" y1="309" x2="506" y2="213"/>
+      <line x1="556" y1="250" x2="556" y2="154"/>
+      <line x1="590" y1="267" x2="590" y2="171"/>
+    </g>
+    <!-- Diagonal truss accents -->
+    <g stroke="#4A5362" stroke-width="0.8">
+      <line x1="472" y1="286" x2="506" y2="268"/>
+      <line x1="506" y1="268" x2="472" y2="246"/>
+      <line x1="556" y1="244" x2="590" y2="226"/>
+      <line x1="590" y1="226" x2="556" y2="204"/>
+    </g>
+    <!-- Load beams level 1 -->
+    <g stroke="#245BFF" stroke-width="2.2">
+      <line x1="472" y1="264" x2="556" y2="222"/>
+      <line x1="506" y1="281" x2="590" y2="239"/>
+    </g>
+    <!-- Load beams level 2 -->
+    <g stroke="#245BFF" stroke-width="2.2">
+      <line x1="472" y1="222" x2="556" y2="180"/>
+      <line x1="506" y1="239" x2="590" y2="197"/>
+    </g>
+    <!-- Floor boxes -->
+    <g stroke="#B8C2D1" stroke-width="0.7">
+      <polygon points="498,298 524,285 544,295 518,308" fill="#FFFFFF"/>
+      <polygon points="498,298 518,308 518,324 498,314" fill="#E9EDF3"/>
+      <polygon points="518,308 544,295 544,311 518,324" fill="#C8D0DC"/>
+      <!-- Mid level boxes -->
+      <polygon points="484,254 510,241 530,251 504,264" fill="#FFFFFF"/>
+      <polygon points="484,254 504,264 504,276 484,266" fill="#E9EDF3"/>
+      <polygon points="504,264 530,251 530,263 504,276" fill="#C8D0DC"/>
+      <polygon points="520,236 544,224 564,234 540,246" fill="#FAFBFD"/>
+      <polygon points="520,236 540,246 540,260 520,250" fill="#DDE3EC"/>
+      <polygon points="540,246 564,234 564,248 540,260" fill="#C8D0DC"/>
+      <!-- Top level boxes -->
+      <polygon points="488,210 512,198 532,208 508,220" fill="#FFFFFF"/>
+      <polygon points="488,210 508,220 508,233 488,223" fill="#E9EDF3"/>
+      <polygon points="508,220 532,208 532,221 508,233" fill="#C8D0DC"/>
+      <polygon points="524,191 548,179 568,189 544,201" fill="#245BFF"/>
+      <polygon points="524,191 544,201 544,214 524,204" fill="#1E4DE0"/>
+      <polygon points="544,201 568,189 568,202 544,214" fill="#133BC4"/>
+    </g>
+  </g>
+
+  <!-- ZONE 2: Retail Shelving Gondolas (Rear-Left & Mid) -->
+  <g id="zone-shelving" stroke-linejoin="round">
+    <!-- Gondola 1 -->
+    <polygon points="274,296 364,251 384,261 294,306" fill="#FFFFFF" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="274,296 294,306 294,334 274,324" fill="#DDE3EC" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="294,306 384,261 384,289 294,334" fill="#C8D0DC" stroke="#B8C2D1" stroke-width="0.7"/>
+    <!-- Mid shelf accent rails -->
+    <line x1="294" y1="316" x2="384" y2="271" stroke="#FFFFFF" stroke-width="1.4"/>
+    <line x1="294" y1="324" x2="384" y2="279" stroke="#245BFF" stroke-width="1.2"/>
+    <!-- Miniature product blocks on Gondola 1 -->
+    <g stroke="#B8C2D1" stroke-width="0.5">
+      <polygon points="298,284 314,276 322,280 306,288" fill="#FFFFFF"/>
+      <polygon points="298,284 306,288 306,300 298,296" fill="#E9EDF3"/>
+      <polygon points="306,288 322,280 322,292 306,300" fill="#1C212B"/>
+      <polygon points="322,272 338,264 346,268 330,276" fill="#245BFF"/>
+      <polygon points="322,272 330,276 330,288 322,284" fill="#1E4DE0"/>
+      <polygon points="330,276 346,268 346,280 330,288" fill="#133BC4"/>
+      <polygon points="346,260 362,252 370,256 354,264" fill="#FFFFFF"/>
+      <polygon points="346,260 354,264 354,276 346,272" fill="#E9EDF3"/>
+      <polygon points="354,264 370,256 370,268 354,276" fill="#C8D0DC"/>
+    </g>
+
+    <!-- Gondola 2 (parallel aisle) -->
+    <polygon points="316,320 406,275 426,285 336,330" fill="#FFFFFF" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="316,320 336,330 336,358 316,348" fill="#DDE3EC" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="336,330 426,285 426,313 336,358" fill="#C8D0DC" stroke="#B8C2D1" stroke-width="0.7"/>
+    <line x1="336" y1="340" x2="426" y2="295" stroke="#FFFFFF" stroke-width="1.4"/>
+    <line x1="336" y1="349" x2="426" y2="304" stroke="#245BFF" stroke-width="1.2"/>
+    <g stroke="#B8C2D1" stroke-width="0.5">
+      <polygon points="342,307 358,299 366,303 350,311" fill="#FFFFFF"/>
+      <polygon points="342,307 350,311 350,323 342,319" fill="#E9EDF3"/>
+      <polygon points="350,311 366,303 366,315 350,323" fill="#C8D0DC"/>
+      <polygon points="366,295 382,287 390,291 374,299" fill="#FFFFFF"/>
+      <polygon points="366,295 374,299 374,311 366,307" fill="#E9EDF3"/>
+      <polygon points="374,299 390,291 390,303 374,311" fill="#245BFF"/>
+      <polygon points="392,283 406,276 414,280 400,287" fill="#FFFFFF"/>
+      <polygon points="392,283 400,287 400,298 392,294" fill="#E9EDF3"/>
+      <polygon points="400,287 414,280 414,291 400,298" fill="#1C212B"/>
+    </g>
+
+    <!-- Back wall display shelving -->
+    <polygon points="184,290 256,254 270,261 198,297" fill="#FFFFFF" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="184,290 198,297 198,325 184,318" fill="#E9EDF3" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="198,297 270,261 270,289 198,325" fill="#C8D0DC" stroke="#B8C2D1" stroke-width="0.7"/>
+  </g>
+
+  <!-- ZONE 1: Checkout Lanes (Front-Left) -->
+  <g id="zone-checkout" stroke-linejoin="round">
+    <!-- Lane 1 -->
+    <polygon points="222,364 282,334 306,346 246,376" fill="#FFFFFF" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="222,364 246,376 246,396 222,384" fill="#E9EDF3" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="246,376 306,346 306,366 246,396" fill="#C8D0DC" stroke="#B8C2D1" stroke-width="0.7"/>
+    <!-- Conveyor belt top -->
+    <polygon points="232,363 272,343 286,350 246,370" fill="#1C212B"/>
+    <!-- Tiny POS screen -->
+    <polygon points="274,328 286,322 286,336 274,342" fill="#12151B"/>
+    <polygon points="275.5,329.5 284.5,325 284.5,335 275.5,339.5" fill="#245BFF" fill-opacity="0.85"/>
+    <!-- Lane number strip -->
+    <line x1="246" y1="392" x2="306" y2="362" stroke="#1C212B" stroke-width="2.5"/>
+
+    <!-- Lane 2 -->
+    <polygon points="268,388 328,358 352,370 292,400" fill="#FFFFFF" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="268,388 292,400 292,420 268,408" fill="#E9EDF3" stroke="#C4CDD9" stroke-width="0.7"/>
+    <polygon points="292,400 352,370 352,390 292,420" fill="#C8D0DC" stroke="#B8C2D1" stroke-width="0.7"/>
+    <polygon points="278,387 318,367 332,374 292,394" fill="#1C212B"/>
+    <polygon points="320,352 332,346 332,360 320,366" fill="#12151B"/>
+    <polygon points="321.5,353.5 330.5,349 330.5,359 321.5,363.5" fill="#245BFF" fill-opacity="0.85"/>
+    <line x1="292" y1="416" x2="352" y2="386" stroke="#1C212B" stroke-width="2.5"/>
+  </g>
+
+  <!-- ZONE 4: Gleaming Cleaned Path + Miniature Floor Scrubber (Front-Right) -->
+  <g id="zone-cleaning">
+    <polygon points="384,424 472,380 492,390 404,434" fill="url(#hb-sheen)"/>
+    <!-- Subtle floor sparkle lines -->
+    <line x1="406" y1="416" x2="430" y2="404" stroke="#245BFF" stroke-opacity="0.35" stroke-width="1"/>
+    <line x1="440" y1="400" x2="458" y2="391" stroke="#245BFF" stroke-opacity="0.25" stroke-width="1"/>
+    <!-- Miniature scrubber body -->
+    <polygon points="462,368 486,356 502,364 478,376" fill="#FFFFFF" stroke="#B8C2D1" stroke-width="0.7"/>
+    <polygon points="462,368 478,376 478,390 462,382" fill="#245BFF"/>
+    <polygon points="478,376 502,364 502,378 478,390" fill="#133BC4"/>
+    <!-- Base deck -->
+    <polygon points="458,383 476,392 490,385 472,376" fill="#1C212B"/>
+    <!-- Handle -->
+    <path d="M494 360 L512 340 L520 344" stroke="#12151B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Cantilevered Architectural Roof Cutaway Rim -->
+  <g stroke-linejoin="round">
+    <!-- Left rear roof fascia -->
+    <polygon points="108,224 400,78 400,98 108,244" fill="#FFFFFF" stroke="#C4CDD9" stroke-width="0.9"/>
+    <polygon points="108,224 400,78 416,86 124,232" fill="#FAFBFD" stroke="#C4CDD9" stroke-width="0.9"/>
+    <!-- Right rear roof fascia -->
+    <polygon points="400,78 692,224 692,244 400,98" fill="#E9EDF3" stroke="#C4CDD9" stroke-width="0.9"/>
+    <polygon points="400,78 692,224 676,232 384,86" fill="#F2F5FA" stroke="#C4CDD9" stroke-width="0.9"/>
+    <!-- Signature Electric Blue fascia trim line -->
+    <line x1="108" y1="244" x2="400" y2="98" stroke="#245BFF" stroke-width="2.5"/>
+    <line x1="400" y1="98" x2="692" y2="244" stroke="#133BC4" stroke-width="2.5"/>
+    <!-- Front corner floating glass canopy beam -->
+    <line x1="122" y1="230" x2="122" y2="331" stroke="#1C212B" stroke-width="2"/>
+    <line x1="678" y1="230" x2="678" y2="331" stroke="#1C212B" stroke-width="2"/>
+  </g>
+
+  <!-- Subtle architectural exterior marker cube (minimal brand plinth cube) -->
+  <g transform="translate(566, 368)">
+    <polygon points="0,12 24,0 48,12 24,24" fill="#245BFF"/>
+    <polygon points="0,12 24,24 24,52 0,40" fill="#1E4DE0"/>
+    <polygon points="24,24 48,12 48,40 24,52" fill="#133BC4"/>
+    <!-- Minimal white V mark on front cube face -->
+    <path d="M7 22 L12 36 L17 22" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Exterior minimalist architectural planter -->
+  <g transform="translate(154, 344)">
+    <polygon points="0,10 20,0 44,12 24,22" fill="#FFFFFF" stroke="#C4CDD9" stroke-width="0.8"/>
+    <polygon points="0,10 24,22 24,34 0,22" fill="#DDE3EC" stroke="#C4CDD9" stroke-width="0.8"/>
+    <polygon points="24,22 44,12 44,24 24,34" fill="#C8D0DC" stroke="#B8C2D1" stroke-width="0.8"/>
+    <!-- Sculpted monochrome architectural spheres -->
+    <circle cx="18" cy="6" r="6" fill="#C8D0DC"/>
+    <circle cx="29" cy="9" r="5" fill="#DCE2EC"/>
+  </g>
+</svg>

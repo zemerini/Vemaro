@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Vemaro Design System 2027 — Design Tokens
+   Restrained European corporate architecture: bright surfaces, crisp hairlines,
+   selective Electric Blue accent, fluid editorial typography.
+   ========================================================================== */
+
+:root {
+  /* Core Palette — Exact Integration Contract */
+  --color-porcelain: #FAFBFD;
+  --color-white: #FFFFFF;
+  --color-ice: #E9EDF3;
+  --color-ice-soft: #F2F5FA;
+  --color-blue-tint: #EEF3FF;
+  --color-carbon: #12151B;
+  --color-carbon-soft: #1C212B;
+  --color-slate: #626B79;
+  --color-slate-strong: #4A5362;
+  --color-blue: #245BFF;
+  --color-blue-deep: #133BC4;
+  --color-blue-hover: #1B4DE6;
+  --color-border: #DDE3EC;
+  --color-border-strong: #C4CDD9;
+
+  /* Semantic Dark-Surface Tokens (Footer & Dark Conversion Bands) */
+  --color-on-dark: #FFFFFF;
+  --color-on-dark-muted: #C2CBDA;
+  --color-on-dark-subtle: #9AA5B8;
+  --color-dark-border: rgba(233, 237, 243, 0.14);
+  --color-dark-surface: #1A1F28;
+
+  /* Feedback Tokens (WCAG AA compliant pair contrast) */
+  --color-danger: #B42318;
+  --color-danger-bg: #FEF3F2;
+  --color-danger-border: #F5C2BE;
+  --color-success: #067647;
+  --color-success-bg: #ECFDF3;
+  --color-success-border: #ABEFC6;
+
+  /* Typography — Self-hosted Fontsource bundles */
+  --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Fluid Type Scale */
+  --fs-display: clamp(2.6rem, 4.9vw, 4.35rem);
+  --fs-h1: clamp(2.2rem, 3.8vw, 3.4rem);
+  --fs-h2: clamp(1.75rem, 2.75vw, 2.55rem);
+  --fs-h3: clamp(1.22rem, 1.55vw, 1.5rem);
+  --fs-lead: clamp(1.0625rem, 1.3vw, 1.25rem);
+  --fs-body: 1rem;
+  --fs-small: 0.9rem;
+  --fs-xs: 0.8125rem;
+
+  /* Line Heights & Tracking */
+  --lh-display: 1.05;
+  --lh-heading: 1.13;
+  --lh-snug: 1.3;
+  --lh-body: 1.62;
+  --ls-display: -0.032em;
+  --ls-heading: -0.024em;
+  --ls-subtle: -0.01em;
+
+  /* Architectural Spacing Scale */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.5rem;    /* 24px */
+  --space-6: 2rem;      /* 32px */
+  --space-7: 2.75rem;   /* 44px */
+  --space-8: 3.5rem;    /* 56px */
+  --space-9: 5rem;      /* 80px */
+  --space-10: 7rem;     /* 112px */
+  --space-section: clamp(4.5rem, 8.5vw, 7.5rem);
+
+  /* Restrained Architectural Radii */
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Layout Dimensions */
+  --container-max: 1360px;
+  --container-pad: clamp(1.25rem, 4vw, 3rem);
+  --header-height: 76px;
+  --measure: 64ch;
+
+  /* Subtle Architectural Elevation (Minimal, zero heavy drop-shadow blur) */
+  --shadow-xs: 0 1px 2px rgba(18, 21, 27, 0.04);
+  --shadow-sm: 0 4px 16px rgba(18, 21, 27, 0.05);
+  --shadow-drawer: -12px 0 40px rgba(18, 21, 27, 0.14);
+
+  /* Motion Timing */
+  --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 520ms;
+
+  /* Z-Index Layers */
+  --z-stage: 1;
+  --z-content: 10;
+  --z-rail: 30;
+  --z-header: 60;
+  --z-drawer: 100;
+  --z-skip: 200;
+}

@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Vemaro Design System 2027 — Restrained Architectural Motion
+   Strictly opted-in under prefers-reduced-motion: no-preference.
+   Never permanently hides content at opacity: 0 without active JS hooks.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Native <dialog> drawer slide-in choreography */
+  .mobile-drawer {
+    transform: translateX(24px);
+    opacity: 0;
+    transition:
+      transform var(--duration-base) var(--ease-architectural),
+      opacity var(--duration-fast) ease,
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
+  }
+
+  .mobile-drawer[open] {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  @starting-style {
+    .mobile-drawer[open] {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
+
+  .mobile-drawer::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) ease,
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
+  }
+
+  .mobile-drawer[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .mobile-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Subtle JS-progressive reveal helper (only hidden once .reveal-pending is explicitly set by JS) */
+  [data-reveal].reveal-pending {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity var(--duration-slow) var(--ease-architectural),
+      transform var(--duration-slow) var(--ease-architectural);
+  }
+
+  /* Smooth chevron micro-feedback on secondary/inline action links */
+  .btn svg {
+    transition: transform var(--duration-fast) var(--ease-architectural);
+  }
+
+  .btn:hover svg.icon-arrow-right {
+    transform: translateX(3px);
+  }
+}
+
+/* Hard override ensuring reduced-motion stays completely serene */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

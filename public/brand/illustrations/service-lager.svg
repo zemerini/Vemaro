@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-label="Isometrisches Modell eines Palettenregals mit gestapelten Kartons und Hubwagen">
+  <title>Lagerlogistik</title>
+  <defs>
+    <linearGradient id="lg-shadow" x1="140" y1="350" x2="660" y2="530" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B9C3D4" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#B9C3D4" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground shadow -->
+  <polygon points="400,532 694,385 670,373 400,508 130,373 106,385" fill="url(#lg-shadow)"/>
+
+  <!-- Architectural Plinth Concrete Slab -->
+  <g stroke="#C4CDD9" stroke-width="0.9" stroke-linejoin="round">
+    <polygon points="400,204 670,339 400,474 130,339" fill="#FAFBFD"/>
+    <polygon points="130,339 400,474 400,500 130,365" fill="#E9EDF3"/>
+    <polygon points="400,474 670,339 670,365 400,500" fill="#D2DAE6"/>
+  </g>
+
+  <!-- Floor warehouse lane marking -->
+  <polyline points="200,348 400,448 608,344" stroke="#245BFF" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="10 6"/>
+
+  <!-- Subtle concrete joint lines -->
+  <g stroke="#E3E8F0" stroke-width="0.8">
+    <line x1="265" y1="272" x2="535" y2="407"/>
+    <line x1="535" y1="272" x2="265" y2="407"/>
+  </g>
+
+  <!-- Heavy-duty Industrial Pallet Racking -->
+  <g id="pallet-rack" stroke-linejoin="round">
+    <!-- Rack back vertical steel uprights -->
+    <g stroke="#133BC4" stroke-width="6" stroke-linecap="square">
+      <line x1="244" y1="292" x2="244" y2="92"/>
+      <line x1="402" y1="213" x2="402" y2="13"/>
+    </g>
+    <!-- Front vertical steel uprights (drawn behind front beams/boxes where appropriate, then accents) -->
+    <g stroke="#1C212B" stroke-width="6" stroke-linecap="square">
+      <line x1="306" y1="323" x2="306" y2="123"/>
+      <line x1="464" y1="244" x2="464" y2="44"/>
+    </g>
+
+    <!-- Diagonal Steel Truss Cross-Bracing -->
+    <g stroke="#4A5362" stroke-width="1.6">
+      <!-- Left end frame -->
+      <line x1="244" y1="286" x2="306" y2="255"/>
+      <line x1="306" y1="255" x2="244" y2="220"/>
+      <line x1="244" y1="220" x2="306" y2="189"/>
+      <line x1="306" y1="189" x2="244" y2="154"/>
+      <line x1="244" y1="154" x2="306" y2="123"/>
+      <!-- Right end frame -->
+      <line x1="402" y1="207" x2="464" y2="176"/>
+      <line x1="464" y1="176" x2="402" y2="141"/>
+      <line x1="402" y1="141" x2="464" y2="110"/>
+      <line x1="464" y1="110" x2="402" y2="75"/>
+      <line x1="402" y1="75" x2="464" y2="44"/>
+    </g>
+
+    <!-- Rear load beams -->
+    <line x1="244" y1="210" x2="402" y2="131" stroke="#245BFF" stroke-width="5"/>
+    <line x1="244" y1="126" x2="402" y2="47" stroke="#245BFF" stroke-width="5"/>
+
+    <!-- FLOOR LEVEL PALLET + BOXES -->
+    <g id="floor-pallet-bay">
+      <!-- Euro-pallet slats -->
+      <polygon points="274,300 370,252 418,276 322,324" fill="#C8D0DC" stroke="#9AA5B8" stroke-width="0.8"/>
+      <polygon points="274,300 322,324 322,334 274,310" fill="#B0BACB" stroke="#9AA5B8" stroke-width="0.7"/>
+      <polygon points="322,324 418,276 418,286 322,334" fill="#9AA5B8" stroke="#8592A6" stroke-width="0.7"/>
+      <!-- Fork gap notches (exact isometric polygons) -->
+      <polygon points="334,322 356,311 356,316 334,327" fill="#1C212B"/>
+      <polygon points="384,297 406,286 406,291 384,302" fill="#1C212B"/>
+      <!-- Boxes -->
+      <g stroke="#B8C2D1" stroke-width="0.8">
+        <polygon points="282,256 328,233 366,252 320,275" fill="#FFFFFF"/>
+        <polygon points="282,256 320,275 320,312 282,293" fill="#E9EDF3"/>
+        <polygon points="320,275 366,252 366,289 320,312" fill="#C8D0DC"/>
+        <!-- Shipping label rectangle -->
+        <polygon points="334,274 348,267 348,276 334,283" fill="#FFFFFF" stroke="#9AA5B8" stroke-width="0.5"/>
+
+        <polygon points="334,230 376,209 412,227 370,248" fill="#FAFBFD"/>
+        <polygon points="334,230 370,248 370,285 334,267" fill="#DDE3EC"/>
+        <polygon points="370,248 412,227 412,264 370,285" fill="#C8D0DC"/>
+      </g>
+    </g>
+
+    <!-- Front Beam Level 1 -->
+    <line x1="306" y1="241" x2="464" y2="162" stroke="#245BFF" stroke-width="5.5"/>
+
+    <!-- LEVEL 1 PALLET + BOXES -->
+    <g id="level1-pallet-bay">
+      <polygon points="274,218 370,170 418,194 322,242" fill="#C8D0DC" stroke="#9AA5B8" stroke-width="0.8"/>
+      <polygon points="274,218 322,242 322,251 274,227" fill="#9AA5B8"/>
+      <polygon points="322,242 418,194 418,203 322,251" fill="#8592A6"/>
+      <g stroke="#B8C2D1" stroke-width="0.8">
+        <polygon points="282,174 328,151 366,170 320,193" fill="#3B6BFF"/>
+        <polygon points="282,174 320,193 320,230 282,211" fill="#245BFF"/>
+        <polygon points="320,193 366,170 366,207 320,230" fill="#133BC4"/>
+        <polygon points="334,189 352,180 352,188 334,197" fill="#FFFFFF" stroke="none"/>
+
+        <polygon points="334,148 376,127 412,145 370,166" fill="#FFFFFF"/>
+        <polygon points="334,148 370,166 370,203 334,185" fill="#E9EDF3"/>
+        <polygon points="370,166 412,145 412,182 370,203" fill="#C8D0DC"/>
+      </g>
+    </g>
+
+    <!-- Front Beam Level 2 -->
+    <line x1="306" y1="157" x2="464" y2="78" stroke="#245BFF" stroke-width="5.5"/>
+
+    <!-- LEVEL 2 PALLET + BOXES -->
+    <g id="level2-pallet-bay">
+      <polygon points="274,134 370,86 418,110 322,158" fill="#C8D0DC" stroke="#9AA5B8" stroke-width="0.8"/>
+      <polygon points="274,134 322,158 322,167 274,143" fill="#9AA5B8"/>
+      <polygon points="322,158 418,110 418,119 322,167" fill="#8592A6"/>
+      <g stroke="#B8C2D1" stroke-width="0.8">
+        <polygon points="282,92 328,69 366,88 320,111" fill="#FFFFFF"/>
+        <polygon points="282,92 320,111 320,146 282,127" fill="#E9EDF3"/>
+        <polygon points="320,111 366,88 366,123 320,146" fill="#C8D0DC"/>
+        <line x1="305" y1="103" x2="348" y2="81" stroke="#CFD6E2" stroke-width="2"/>
+
+        <polygon points="334,66 376,45 412,63 370,84" fill="#FAFBFD"/>
+        <polygon points="334,66 370,84 370,119 334,101" fill="#DDE3EC"/>
+        <polygon points="370,84 412,63 412,98 370,119" fill="#1C212B"/>
+      </g>
+    </g>
+
+    <!-- Steel Upright Anchor Baseplates -->
+    <g fill="#12151B">
+      <polygon points="234,292 244,287 254,292 244,297"/>
+      <polygon points="296,323 306,318 316,323 306,328"/>
+      <polygon points="392,213 402,208 412,213 402,218"/>
+      <polygon points="454,244 464,239 474,244 464,249"/>
+    </g>
+  </g>
+
+  <!-- FOREGROUND AISLE: Loaded Pallet + Manual Pallet Truck (Hubwagen) -->
+  <g id="pallet-truck" stroke-linejoin="round">
+    <!-- Ground shadow -->
+    <polygon points="396,386 534,317 586,343 448,412" fill="#B9C3D4" fill-opacity="0.34"/>
+
+    <!-- Twin pallet truck steel forks -->
+    <polygon points="418,368 486,334 494,338 426,372" fill="#245BFF"/>
+    <polygon points="440,379 508,345 516,349 448,383" fill="#245BFF"/>
+
+    <!-- Loaded Euro-pallet resting on forks -->
+    <g stroke="#9AA5B8" stroke-width="0.7">
+      <polygon points="418,354 480,323 526,346 464,377" fill="#C8D0DC"/>
+      <polygon points="418,354 464,377 464,386 418,363" fill="#B0BACB"/>
+      <polygon points="464,377 526,346 526,355 464,386" fill="#9AA5B8"/>
+    </g>
+    <!-- Stacked clean boxes on pallet -->
+    <g stroke="#B8C2D1" stroke-width="0.75">
+      <polygon points="424,316 460,298 494,315 458,333" fill="#FFFFFF"/>
+      <polygon points="424,316 458,333 458,365 424,348" fill="#E9EDF3"/>
+      <polygon points="458,333 494,315 494,347 458,365" fill="#C8D0DC"/>
+      <!-- Tape & barcode line -->
+      <polygon points="468,336 482,329 482,337 468,344" fill="#FFFFFF" stroke="#9AA5B8" stroke-width="0.5"/>
+
+      <polygon points="458,300 490,284 522,300 490,316" fill="#FAFBFD"/>
+      <polygon points="458,300 490,316 490,348 458,332" fill="#DDE3EC"/>
+      <polygon points="490,316 522,300 522,332 490,348" fill="#C8D0DC"/>
+
+      <!-- Smaller top parcel -->
+      <polygon points="444,280 474,265 498,277 468,292" fill="#3B6BFF"/>
+      <polygon points="444,280 468,292 468,312 444,300" fill="#245BFF"/>
+      <polygon points="468,292 498,277 498,297 468,312" fill="#133BC4"/>
+    </g>
+
+    <!-- Pallet truck chassis & pump head -->
+    <polygon points="502,336 526,324 544,333 520,345" fill="#245BFF"/>
+    <polygon points="502,336 520,345 520,368 502,359" fill="#1E4DE0"/>
+    <polygon points="520,345 544,333 544,356 520,368" fill="#133BC4"/>
+    <!-- Steering wheels -->
+    <circle cx="526" cy="368" r="8" fill="#1C212B"/>
+    <circle cx="526" cy="368" r="3" fill="#C8D0DC"/>
+    <circle cx="542" cy="360" r="7" fill="#1C212B"/>
+    <circle cx="542" cy="360" r="2.5" fill="#C8D0DC"/>
+    <!-- Ergonomic tiller handle -->
+    <line x1="532" y1="334" x2="554" y2="278" stroke="#1C212B" stroke-width="5" stroke-linecap="round"/>
+    <path d="M544 274 L566 263 L572 276 L550 287 Z" fill="#12151B" stroke="#4A5362" stroke-width="1"/>
+  </g>
+</svg>

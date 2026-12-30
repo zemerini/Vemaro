@@ -1,0 +1,12 @@
+/* ==========================================================================
+   Vemaro Design System 2027 — Master Stylesheet Aggregator
+   Bundled into a single optimized CSS asset by Vite at build time.
+   ========================================================================== */
+
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './components.css';
+@import './pages.css';
+@import './alignment.css';
+@import './motion.css';

@@ -1,0 +1,722 @@
+/* ==========================================================================
+   Vemaro Design System 2027 — Reusable Components
+   Restrained buttons, editorial typographic helpers, hairline rows,
+   accessible forms (:user-invalid), expandable job cards, legal prose.
+   ========================================================================== */
+
+/* Buttons — Architectural restraint, 48px minimum touch target */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0.72rem 1.45rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-architectural);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  background-color: var(--color-blue);
+  color: var(--color-white);
+  border-color: var(--color-blue);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-blue-hover);
+  border-color: var(--color-blue-hover);
+}
+
+.btn-secondary {
+  background-color: var(--color-white);
+  color: var(--color-carbon);
+  border-color: var(--color-border-strong);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-ice-soft);
+  border-color: var(--color-carbon);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--color-carbon);
+  border-color: transparent;
+  padding-inline: 0.35rem;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 0.25em;
+}
+
+.btn-ghost:hover {
+  color: var(--color-blue);
+  text-decoration-color: var(--color-blue);
+}
+
+.btn-light {
+  background-color: var(--color-white);
+  color: var(--color-carbon);
+  border-color: var(--color-white);
+}
+
+.btn-light:hover {
+  background-color: var(--color-ice);
+  border-color: var(--color-ice);
+}
+
+.btn-outline-light {
+  background-color: transparent;
+  color: var(--color-white);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.btn-outline-light:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-white);
+}
+
+.btn-copy {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  font-size: var(--fs-small);
+  background-color: var(--color-white);
+  color: var(--color-carbon);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.btn-copy:hover {
+  border-color: var(--color-blue);
+  color: var(--color-blue-deep);
+}
+
+.btn-copy.is-copied {
+  background-color: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.btn[disabled],
+.btn[aria-busy="true"] {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+/* Typographic Signposting Helpers (Restrained, sentence-case default) */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--color-blue-deep);
+  margin-bottom: var(--space-3);
+}
+
+.section-surface-dark .eyebrow {
+  color: #93B0FF;
+}
+
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 1.5px;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+/* Ordered sequence marker — strictly for real sequences (steps / chapters) */
+.section-index {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-blue-deep);
+  letter-spacing: 0.02em;
+}
+
+.section-lead {
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--color-slate-strong);
+  max-width: 56ch;
+}
+
+.section-surface-dark .section-lead {
+  color: var(--color-on-dark-muted);
+}
+
+.section-header {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: clamp(2.25rem, 4.5vw, 3.75rem);
+  max-width: 68ch;
+}
+
+/* Architectural Hairline Divider Rows */
+.fact-rows {
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.fact-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+@media (min-width: 640px) {
+  .fact-row {
+    grid-template-columns: minmax(140px, 210px) 1fr;
+    align-items: baseline;
+  }
+}
+
+.fact-label {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--color-slate-strong);
+}
+
+.fact-value {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 550;
+  color: var(--color-carbon);
+  letter-spacing: -0.01em;
+}
+
+.fact-value p {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  color: var(--color-slate-strong);
+  letter-spacing: 0;
+}
+
+/* Inquiry Process List (Genuine 3-step sequence) */
+.process-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  border-top: 1px solid var(--color-border-strong);
+  padding-top: var(--space-6);
+}
+
+@media (min-width: 820px) {
+  .process-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-7);
+  }
+}
+
+.process-step {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.process-step h3 {
+  font-size: 1.25rem;
+}
+
+.process-step p {
+  font-size: 0.96875rem;
+  color: var(--color-slate-strong);
+}
+
+/* Inline Architectural Notice Box */
+.notice-box {
+  padding: var(--space-5);
+  background-color: var(--color-blue-tint);
+  border-left: 3px solid var(--color-blue);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.notice-box strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--color-carbon);
+}
+
+.notice-box p {
+  font-size: var(--fs-small);
+  color: var(--color-slate-strong);
+}
+
+/* Accessible Form Controls */
+.inquiry-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+
+.field-label {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  color: var(--color-carbon);
+}
+
+.field-required {
+  color: var(--color-blue-deep);
+  margin-left: 2px;
+}
+
+.field-hint {
+  font-size: var(--fs-xs);
+  color: var(--color-slate-strong);
+  line-height: 1.45;
+}
+
+.field-control {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.72rem 0.95rem;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-carbon);
+  /* Prevents automatic zoom on iOS Safari */
+  font-size: max(1rem, 1em);
+  line-height: 1.4;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+
+.field-control::placeholder {
+  color: var(--color-slate);
+}
+
+.field-control:hover {
+  border-color: #9AA5B8;
+}
+
+.field-control:focus {
+  outline: none;
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 3px rgba(36, 91, 255, 0.16);
+}
+
+.field-control:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+textarea.field-control {
+  min-height: 148px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+/* Custom Architectural Chevron on <select> */
+select.field-control {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%234A5362' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 16px 16px;
+}
+
+/* Progressive validation — NEVER bare :invalid before interaction */
+.field-control:user-invalid,
+.field-control[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+.field-control:user-invalid:focus,
+.field-control[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.16);
+}
+
+.field-error {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--color-danger);
+  line-height: 1.4;
+}
+
+/* Accessible Consent Checkbox */
+.form-consent {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  cursor: pointer;
+  font-size: var(--fs-small);
+  color: var(--color-slate-strong);
+  line-height: 1.5;
+}
+
+.form-consent input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  background-color: var(--color-white);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 4px;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.form-consent input[type="checkbox"]::before {
+  content: '';
+  width: 11px;
+  height: 6px;
+  border-left: 2px solid var(--color-white);
+  border-bottom: 2px solid var(--color-white);
+  transform: rotate(-45deg) scale(0);
+  margin-top: -2px;
+  transition: transform var(--duration-fast) var(--ease-architectural);
+}
+
+.form-consent input[type="checkbox"]:checked {
+  background-color: var(--color-blue);
+  border-color: var(--color-blue);
+}
+
+.form-consent input[type="checkbox"]:checked::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+.form-consent input[type="checkbox"]:user-invalid,
+.form-consent input[type="checkbox"][aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+/* Bot Honeypot (screen-reader & layout safe) */
+.honeypot-field {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Form Feedback Alert */
+.form-feedback {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.form-feedback.is-success {
+  background-color: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.form-feedback.is-error {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+/* Expandable Job Cards (Careers Page — Clean Architectural Accordion) */
+.jobs-list {
+  display: grid;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.job-card {
+  border-bottom: 1px solid var(--color-border);
+  background-color: transparent;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.job-card.is-open {
+  background-color: var(--color-white);
+  padding-inline: clamp(0rem, 2vw, 1.25rem);
+  border-radius: var(--radius-sm);
+  border-bottom-color: var(--color-border-strong);
+}
+
+.job-trigger {
+  width: 100%;
+  min-height: 76px;
+  padding-block: var(--space-5);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+}
+
+.job-trigger-main {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.job-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  font-weight: 600;
+  color: var(--color-carbon);
+  letter-spacing: -0.015em;
+  transition: color var(--duration-fast) ease;
+}
+
+.job-trigger:hover .job-title {
+  color: var(--color-blue);
+}
+
+.job-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1.25rem;
+  font-size: var(--fs-small);
+  color: var(--color-slate-strong);
+}
+
+.job-types {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.job-type-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--color-blue-deep);
+  background-color: var(--color-blue-tint);
+  border-radius: var(--radius-xs);
+}
+
+.job-chevron {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-carbon);
+  flex-shrink: 0;
+  transition: transform var(--duration-base) var(--ease-architectural), border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.job-trigger[aria-expanded="true"] .job-chevron {
+  transform: rotate(180deg);
+  background-color: var(--color-carbon);
+  border-color: var(--color-carbon);
+  color: var(--color-white);
+}
+
+.job-panel {
+  padding-bottom: var(--space-6);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-5);
+}
+
+.job-body {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 72ch;
+}
+
+.job-body h4 {
+  font-size: 1rem;
+  margin-bottom: var(--space-2);
+}
+
+.job-body ul {
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+  color: var(--color-slate-strong);
+}
+
+.job-email-box {
+  padding: var(--space-5);
+  background-color: var(--color-porcelain);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.job-template {
+  margin: 0;
+  padding: var(--space-4);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--color-slate-strong);
+  white-space: pre-wrap;
+}
+
+.jobs-empty {
+  padding: var(--space-7) var(--space-5);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+/* Legal Prose & Table of Contents Layout */
+.legal-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-7);
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .legal-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: var(--space-9);
+  }
+}
+
+.legal-nav {
+  display: grid;
+  gap: 0.2rem;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-border-strong);
+}
+
+@media (min-width: 960px) {
+  .legal-nav {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+  }
+}
+
+.legal-nav-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-carbon);
+  margin-bottom: var(--space-2);
+}
+
+.legal-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: var(--fs-small);
+  color: var(--color-slate-strong);
+  text-decoration: none;
+  transition: color var(--duration-fast) ease;
+}
+
+.legal-nav a:hover {
+  color: var(--color-blue);
+}
+
+.legal-article {
+  display: grid;
+  gap: var(--space-7);
+  max-width: 68ch;
+}
+
+.legal-article section {
+  display: grid;
+  gap: var(--space-3);
+  scroll-margin-top: calc(var(--header-height) + 2rem);
+}
+
+.legal-article h2 {
+  font-size: 1.45rem;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.legal-article h3 {
+  font-size: 1.125rem;
+  margin-top: var(--space-2);
+}
+
+.legal-article ul {
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.45rem;
+  color: var(--color-slate-strong);
+}
+
+.legal-article a {
+  color: var(--color-blue-deep);
+}
+
+.legal-article a:hover {
+  color: var(--color-blue);
+}

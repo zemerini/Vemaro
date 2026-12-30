@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-label="Isometrisches Modell modularer Verkaufsregale mit ordentlich verräumten Kartons und Produkten">
+  <title>Warenverräumung</title>
+  <defs>
+    <linearGradient id="wr-shadow" x1="150" y1="350" x2="650" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B9C3D4" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#B9C3D4" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground studio shadow -->
+  <polygon points="400,526 688,382 664,370 400,502 136,370 112,382" fill="url(#wr-shadow)"/>
+
+  <!-- Architectural Plinth Base -->
+  <g stroke="#C4CDD9" stroke-width="0.9" stroke-linejoin="round">
+    <polygon points="400,204 664,336 400,468 136,336" fill="#FAFBFD"/>
+    <polygon points="136,336 400,468 400,494 136,362" fill="#E9EDF3"/>
+    <polygon points="400,468 664,336 664,362 400,494" fill="#D2DAE6"/>
+  </g>
+
+  <!-- Floor grid lines -->
+  <g stroke="#E3E8F0" stroke-width="0.75">
+    <line x1="334" y1="237" x2="598" y2="369"/>
+    <line x1="268" y1="270" x2="532" y2="402"/>
+    <line x1="202" y1="303" x2="466" y2="435"/>
+    <line x1="466" y1="237" x2="202" y2="369"/>
+    <line x1="532" y1="270" x2="268" y2="402"/>
+    <line x1="598" y1="303" x2="334" y2="435"/>
+  </g>
+
+  <!-- Gondola Shadow -->
+  <polygon points="216,320 492,182 548,210 272,348" fill="#B9C3D4" fill-opacity="0.32"/>
+
+  <!-- Modular Metal Retail Shelving Unit (2-bay gondola) -->
+  <g id="gondola" stroke-linejoin="round">
+    <!-- Vertical Dark Carbon Uprights -->
+    <g stroke="#1C212B" stroke-width="5" stroke-linecap="square">
+      <line x1="240" y1="316" x2="240" y2="140"/>
+      <line x1="364" y1="254" x2="364" y2="78"/>
+      <line x1="488" y1="192" x2="488" y2="16"/>
+    </g>
+
+    <!-- Back Perforated Gondola Panel (sloped along isometric axis) -->
+    <polygon points="240,140 488,16 488,192 240,316" fill="#E9EDF3" stroke="#C4CDD9" stroke-width="0.9"/>
+    <line x1="240" y1="140" x2="488" y2="16" stroke="#1C212B" stroke-width="4"/>
+    <line x1="364" y1="78" x2="364" y2="254" stroke="#B8C2D1" stroke-width="2"/>
+    <line x1="240" y1="140" x2="240" y2="316" stroke="#1C212B" stroke-width="4"/>
+    <line x1="488" y1="16" x2="488" y2="192" stroke="#1C212B" stroke-width="4"/>
+
+    <!-- Subtle pegboard lines -->
+    <g stroke="#CFD6E2" stroke-width="0.8">
+      <line x1="246" y1="176" x2="482" y2="58"/>
+      <line x1="246" y1="212" x2="482" y2="94"/>
+      <line x1="246" y1="248" x2="482" y2="130"/>
+    </g>
+
+    <!-- Bottom Base Plinth Shelf -->
+    <polygon points="240,316 488,192 544,220 296,344" fill="#FFFFFF" stroke="#B8C2D1" stroke-width="0.8"/>
+    <polygon points="240,316 296,344 296,360 240,332" fill="#DDE3EC" stroke="#B8C2D1" stroke-width="0.8"/>
+    <polygon points="296,344 544,220 544,236 296,360" fill="#1C212B"/>
+    <line x1="296" y1="344" x2="544" y2="220" stroke="#245BFF" stroke-width="2.5"/>
+
+    <!-- BOTTOM SHELF PRODUCTS -->
+    <g stroke="#B8C2D1" stroke-width="0.7">
+      <polygon points="266,294 294,280 318,292 290,306" fill="#FFFFFF"/>
+      <polygon points="266,294 290,306 290,330 266,318" fill="#E9EDF3"/>
+      <polygon points="290,306 318,292 318,316 290,330" fill="#C8D0DC"/>
+
+      <polygon points="300,277 328,263 352,275 324,289" fill="#FAFBFD"/>
+      <polygon points="300,277 324,289 324,313 300,301" fill="#DDE3EC"/>
+      <polygon points="324,289 352,275 352,299 324,313" fill="#C8D0DC"/>
+
+      <polygon points="338,258 366,244 390,256 362,270" fill="#3B6BFF"/>
+      <polygon points="338,258 362,270 362,294 338,282" fill="#245BFF"/>
+      <polygon points="362,270 390,256 390,280 362,294" fill="#133BC4"/>
+
+      <polygon points="384,235 412,221 436,233 408,247" fill="#FFFFFF"/>
+      <polygon points="384,235 408,247 408,271 384,259" fill="#E9EDF3"/>
+      <polygon points="408,247 436,233 436,257 408,271" fill="#C8D0DC"/>
+
+      <polygon points="424,215 452,201 476,213 448,227" fill="#FFFFFF"/>
+      <polygon points="424,215 448,227 448,251 424,239" fill="#E9EDF3"/>
+      <polygon points="448,227 476,213 476,237 448,251" fill="#1C212B"/>
+
+      <polygon points="462,196 488,183 512,195 486,208" fill="#FAFBFD"/>
+      <polygon points="462,196 486,208 486,232 462,220" fill="#DDE3EC"/>
+      <polygon points="486,208 512,195 512,219 486,232" fill="#C8D0DC"/>
+    </g>
+
+    <!-- SHELF 2 (Mid-low) -->
+    <polygon points="240,262 488,138 532,160 284,284" fill="#FFFFFF" stroke="#B8C2D1" stroke-width="0.8"/>
+    <polygon points="284,284 532,160 532,168 284,292" fill="#C8D0DC" stroke="#B8C2D1" stroke-width="0.7"/>
+    <line x1="284" y1="288" x2="532" y2="164" stroke="#245BFF" stroke-width="2"/>
+    <!-- Price rail tick accents -->
+    <g stroke="#FFFFFF" stroke-width="1.4">
+      <line x1="302" y1="279" x2="314" y2="273"/>
+      <line x1="348" y1="256" x2="360" y2="250"/>
+      <line x1="406" y1="227" x2="418" y2="221"/>
+      <line x1="464" y1="198" x2="476" y2="192"/>
+    </g>
+
+    <!-- SHELF 2 PRODUCTS (aligned cartons & crisp cylinders) -->
+    <g stroke="#B8C2D1" stroke-width="0.65">
+      <polygon points="274,234 294,224 312,233 292,243" fill="#FFFFFF"/>
+      <polygon points="274,234 292,243 292,272 274,263" fill="#E9EDF3"/>
+      <polygon points="292,243 312,233 312,262 292,272" fill="#C8D0DC"/>
+
+      <polygon points="300,221 320,211 338,220 318,230" fill="#FFFFFF"/>
+      <polygon points="300,221 318,230 318,259 300,250" fill="#E9EDF3"/>
+      <polygon points="318,230 338,220 338,249 318,259" fill="#C8D0DC"/>
+
+      <!-- Pair of bottles -->
+      <rect x="336" y="198" width="14" height="34" rx="3" fill="#FFFFFF"/>
+      <rect x="339" y="191" width="8" height="7" rx="1.5" fill="#245BFF" stroke="none"/>
+      <rect x="354" y="189" width="14" height="34" rx="3" fill="#FFFFFF"/>
+      <rect x="357" y="182" width="8" height="7" rx="1.5" fill="#245BFF" stroke="none"/>
+
+      <!-- Right bay boxes -->
+      <polygon points="390,176 410,166 428,175 408,185" fill="#1C212B"/>
+      <polygon points="390,176 408,185 408,214 390,205" fill="#12151B"/>
+      <polygon points="408,185 428,175 428,204 408,214" fill="#2D3443"/>
+
+      <polygon points="424,159 444,149 462,158 442,168" fill="#FFFFFF"/>
+      <polygon points="424,159 442,168 442,197 424,188" fill="#E9EDF3"/>
+      <polygon points="442,168 462,158 462,187 442,197" fill="#C8D0DC"/>
+
+      <polygon points="458,142 478,132 496,141 476,151" fill="#3B6BFF"/>
+      <polygon points="458,142 476,151 476,180 458,171" fill="#245BFF"/>
+      <polygon points="476,151 496,141 496,170 476,180" fill="#133BC4"/>
+    </g>
+
+    <!-- SHELF 3 (Mid-high) -->
+    <polygon points="240,204 488,80 532,102 284,226" fill="#FFFFFF" stroke="#B8C2D1" stroke-width="0.8"/>
+    <polygon points="284,226 532,102 532,110 284,234" fill="#C8D0DC" stroke="#B8C2D1" stroke-width="0.7"/>
+    <line x1="284" y1="230" x2="532" y2="106" stroke="#245BFF" stroke-width="2"/>
+
+    <!-- SHELF 3 PRODUCTS -->
+    <g stroke="#B8C2D1" stroke-width="0.65">
+      <polygon points="274,174 294,164 312,173 292,183" fill="#3B6BFF"/>
+      <polygon points="274,174 292,183 292,213 274,204" fill="#245BFF"/>
+      <polygon points="292,183 312,173 312,203 292,213" fill="#133BC4"/>
+
+      <polygon points="304,159 324,149 342,158 322,168" fill="#FFFFFF"/>
+      <polygon points="304,159 322,168 322,198 304,189" fill="#E9EDF3"/>
+      <polygon points="322,168 342,158 342,188 322,198" fill="#C8D0DC"/>
+
+      <polygon points="334,144 354,134 372,143 352,153" fill="#FFFFFF"/>
+      <polygon points="334,144 352,153 352,183 334,174" fill="#E9EDF3"/>
+      <polygon points="352,153 372,143 372,173 352,183" fill="#C8D0DC"/>
+
+      <polygon points="390,116 410,106 428,115 408,125" fill="#FFFFFF"/>
+      <polygon points="390,116 408,125 408,155 390,146" fill="#E9EDF3"/>
+      <polygon points="408,125 428,115 428,145 408,155" fill="#C8D0DC"/>
+
+      <rect x="434" y="102" width="14" height="32" rx="3" fill="#FAFBFD"/>
+      <rect x="437" y="95" width="8" height="7" rx="1.5" fill="#1C212B" stroke="none"/>
+      <rect x="454" y="92" width="14" height="32" rx="3" fill="#FAFBFD"/>
+      <rect x="457" y="85" width="8" height="7" rx="1.5" fill="#1C212B" stroke="none"/>
+      <rect x="474" y="82" width="14" height="32" rx="3" fill="#FAFBFD"/>
+      <rect x="477" y="75" width="8" height="7" rx="1.5" fill="#1C212B" stroke="none"/>
+    </g>
+
+    <!-- Top Fascia Canopy -->
+    <polygon points="236,144 488,18 524,36 272,162" fill="#FFFFFF" stroke="#C4CDD9" stroke-width="0.9"/>
+    <polygon points="272,162 524,36 524,48 272,174" fill="#1C212B"/>
+    <line x1="272" y1="174" x2="524" y2="48" stroke="#245BFF" stroke-width="2.5"/>
+  </g>
+
+  <!-- Restocking Roll-Cart Beside Gondola (Foreground Right) -->
+  <g id="restock-cart" stroke-linejoin="round">
+    <!-- Shadow -->
+    <polygon points="484,380 546,349 586,369 524,400" fill="#B9C3D4" fill-opacity="0.34"/>
+    <!-- Cart wheels -->
+    <circle cx="502" cy="382" r="7" fill="#1C212B"/>
+    <circle cx="502" cy="382" r="2.5" fill="#C8D0DC"/>
+    <circle cx="546" cy="360" r="7" fill="#1C212B"/>
+    <circle cx="546" cy="360" r="2.5" fill="#C8D0DC"/>
+    <circle cx="534" cy="396" r="7" fill="#1C212B"/>
+    <circle cx="534" cy="396" r="2.5" fill="#C8D0DC"/>
+    <circle cx="578" cy="374" r="7" fill="#1C212B"/>
+    <circle cx="578" cy="374" r="2.5" fill="#C8D0DC"/>
+    <!-- Deck -->
+    <polygon points="484,362 544,332 586,353 526,383" fill="#FFFFFF" stroke="#9AA5B8" stroke-width="0.9"/>
+    <polygon points="484,362 526,383 526,390 484,369" fill="#DDE3EC" stroke="#9AA5B8" stroke-width="0.8"/>
+    <polygon points="526,383 586,353 586,360 526,390" fill="#C8D0DC" stroke="#9AA5B8" stroke-width="0.8"/>
+    <!-- Push handle -->
+    <path d="M582 352 L582 290 M544 333 L544 271 M544 271 L582 290" stroke="#1C212B" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Stacked unopened cartons on cart -->
+    <g stroke="#B8C2D1" stroke-width="0.75">
+      <polygon points="498,332 534,314 562,328 526,346" fill="#FFFFFF"/>
+      <polygon points="498,332 526,346 526,374 498,360" fill="#E9EDF3"/>
+      <polygon points="526,346 562,328 562,356 526,374" fill="#C8D0DC"/>
+      <!-- Tape strip -->
+      <line x1="512" y1="339" x2="548" y2="321" stroke="#CFD6E2" stroke-width="2.5"/>
+
+      <!-- Upper carton -->
+      <polygon points="502,306 530,292 554,304 526,318" fill="#FAFBFD"/>
+      <polygon points="502,306 526,318 526,340 502,328" fill="#E9EDF3"/>
+      <polygon points="526,318 554,304 554,326 526,340" fill="#245BFF"/>
+      <line x1="532" y1="322" x2="546" y2="315" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

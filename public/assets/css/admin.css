@@ -1,0 +1,727 @@
+/* ==========================================================================
+   Vemaro Admin Portal — Standalone 2027 Stylesheet
+   Bright Porcelain / White / Ice Silver / Carbon / Electric Blue.
+   Zero external font URLs, zero dark-mode blobs, zero glassmorphism.
+   ========================================================================== */
+
+:root {
+  --adm-porcelain: #FAFBFD;
+  --adm-white: #FFFFFF;
+  --adm-ice: #E9EDF3;
+  --adm-ice-soft: #F2F5FA;
+  --adm-blue-tint: #EEF3FF;
+  --adm-carbon: #12151B;
+  --adm-carbon-soft: #1C212B;
+  --adm-slate: #626B79;
+  --adm-slate-strong: #4A5362;
+  --adm-blue: #245BFF;
+  --adm-blue-hover: #1B4DE6;
+  --adm-blue-deep: #133BC4;
+  --adm-border: #DDE3EC;
+  --adm-border-strong: #C4CDD9;
+
+  --adm-success: #067647;
+  --adm-success-bg: #ECFDF3;
+  --adm-success-border: #ABEFC6;
+  --adm-danger: #B42318;
+  --adm-danger-bg: #FEF3F2;
+  --adm-danger-border: #F5C2BE;
+  --adm-warning: #B54708;
+  --adm-warning-bg: #FFFAEB;
+  --adm-warning-border: #FEDF89;
+  --adm-info: #133BC4;
+  --adm-info-bg: #EEF3FF;
+  --adm-info-border: #C7D7FE;
+
+  --adm-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --adm-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --adm-radius-xs: 2px;
+  --adm-radius-sm: 6px;
+  --adm-radius-md: 12px;
+  --adm-shadow-sm: 0 1px 2px rgba(18, 21, 27, 0.04);
+  --adm-shadow-md: 0 8px 30px rgba(18, 21, 27, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  background-color: var(--adm-porcelain);
+  color: var(--adm-carbon);
+  -webkit-text-size-adjust: 100%;
+}
+
+.admin-body {
+  margin: 0;
+  min-height: 100svh;
+  font-family: var(--adm-font);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--adm-carbon);
+  background-color: var(--adm-porcelain);
+  -webkit-font-smoothing: antialiased;
+}
+
+.admin-body :focus-visible {
+  outline: 3px solid var(--adm-blue);
+  outline-offset: 2px;
+}
+
+.admin-body code {
+  font-family: var(--adm-mono);
+  font-size: 0.875em;
+  background-color: var(--adm-ice);
+  padding: 0.12rem 0.4rem;
+  border-radius: 3px;
+  color: var(--adm-carbon);
+}
+
+/* --------------------------------------------------------------------------
+   Brand & Topbar
+   -------------------------------------------------------------------------- */
+.admin-brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration: none;
+  border-radius: var(--adm-radius-xs);
+}
+
+.admin-logo {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: var(--adm-white);
+  border-bottom: 1px solid var(--adm-border);
+}
+
+.admin-topbar-inner {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 0.75rem clamp(1rem, 3.5vw, 2rem);
+  min-height: 68px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.admin-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.admin-topbar-divider {
+  width: 1px;
+  height: 22px;
+  background-color: var(--adm-border-strong);
+}
+
+.admin-topbar-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--adm-slate-strong);
+  letter-spacing: -0.01em;
+}
+
+.admin-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.admin-link-muted {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--adm-slate-strong);
+  text-decoration: none;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 1px solid transparent;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.admin-link-muted:hover {
+  color: var(--adm-blue-deep);
+  border-bottom-color: var(--adm-blue-deep);
+}
+
+.admin-inline-form,
+.admin-delete-form {
+  margin: 0;
+  display: inline-flex;
+}
+
+/* --------------------------------------------------------------------------
+   Authentication Screen
+   -------------------------------------------------------------------------- */
+.admin-auth-wrap {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+  background-color: var(--adm-porcelain);
+}
+
+.admin-auth-card {
+  width: 100%;
+  max-width: 440px;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.admin-auth-title {
+  margin: 0.25rem 0 0;
+  font-size: 1.65rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--adm-carbon);
+}
+
+.admin-auth-subtitle {
+  margin: -0.65rem 0 0;
+  font-size: 0.95rem;
+  color: var(--adm-slate-strong);
+}
+
+.admin-back-link {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--adm-slate-strong);
+}
+
+.admin-back-link a {
+  color: var(--adm-blue-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.admin-back-link a:hover {
+  color: var(--adm-blue);
+}
+
+/* --------------------------------------------------------------------------
+   Main Dashboard Layout
+   -------------------------------------------------------------------------- */
+.admin-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 4vw, 3rem) clamp(1rem, 3.5vw, 2rem) 4rem;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.admin-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--adm-border);
+}
+
+.admin-page-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--adm-carbon);
+}
+
+.admin-page-subtitle {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+  color: var(--adm-slate-strong);
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1040px) {
+  .admin-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Cards & Sections
+   -------------------------------------------------------------------------- */
+.admin-card {
+  background-color: var(--adm-white);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-md);
+  padding: clamp(1.25rem, 2.8vw, 2rem);
+  box-shadow: var(--adm-shadow-sm);
+}
+
+.admin-card--notice {
+  background-color: var(--adm-ice-soft);
+  border-color: var(--adm-border-strong);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-section-title {
+  margin: 0 0 1.25rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--adm-carbon);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.admin-card--notice .admin-section-title {
+  margin-bottom: 0;
+}
+
+.admin-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding-inline: 0.45rem;
+  border-radius: var(--adm-radius-xs);
+  background-color: var(--adm-ice);
+  color: var(--adm-carbon);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-fallback-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--adm-slate-strong);
+}
+
+.admin-setup-box {
+  margin-top: 0.5rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--adm-white);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-sm);
+}
+
+.admin-setup-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--adm-slate-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Status Badge (DB Online / Offline)
+   -------------------------------------------------------------------------- */
+.admin-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--adm-radius-xs);
+  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.admin-status-badge--online {
+  background-color: var(--adm-success-bg);
+  border-color: var(--adm-success-border);
+  color: var(--adm-success);
+}
+
+.admin-status-badge--offline {
+  background-color: var(--adm-danger-bg);
+  border-color: var(--adm-danger-border);
+  color: var(--adm-danger);
+}
+
+/* --------------------------------------------------------------------------
+   Alerts
+   -------------------------------------------------------------------------- */
+.admin-alert {
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--adm-radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.admin-alert--info {
+  background-color: var(--adm-info-bg);
+  border-color: var(--adm-info-border);
+  color: var(--adm-info);
+}
+
+.admin-alert--success {
+  background-color: var(--adm-success-bg);
+  border-color: var(--adm-success-border);
+  color: var(--adm-success);
+}
+
+.admin-alert--error {
+  background-color: var(--adm-danger-bg);
+  border-color: var(--adm-danger-border);
+  color: var(--adm-danger);
+}
+
+.admin-alert--warning {
+  background-color: var(--adm-warning-bg);
+  border-color: var(--adm-warning-border);
+  color: var(--adm-warning);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--adm-radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--adm-font);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.admin-btn--full {
+  width: 100%;
+  min-height: 48px;
+}
+
+.admin-btn--primary {
+  background-color: var(--adm-blue);
+  border-color: var(--adm-blue);
+  color: #FFFFFF;
+}
+
+.admin-btn--primary:hover {
+  background-color: var(--adm-blue-hover);
+  border-color: var(--adm-blue-hover);
+}
+
+.admin-btn--secondary {
+  background-color: var(--adm-white);
+  border-color: var(--adm-border-strong);
+  color: var(--adm-carbon);
+}
+
+.admin-btn--secondary:hover {
+  background-color: var(--adm-ice-soft);
+  border-color: var(--adm-carbon);
+}
+
+.admin-btn--danger,
+.admin-delete-btn {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+  background-color: var(--adm-white);
+  border: 1px solid var(--adm-danger-border);
+  border-radius: var(--adm-radius-sm);
+  color: var(--adm-danger);
+  cursor: pointer;
+}
+
+.admin-btn--danger:hover,
+.admin-delete-btn:hover {
+  background-color: var(--adm-danger-bg);
+  border-color: var(--adm-danger);
+}
+
+.admin-btn--danger-solid {
+  background-color: var(--adm-danger);
+  border-color: var(--adm-danger);
+  color: #FFFFFF;
+}
+
+.admin-btn--danger-solid:hover {
+  background-color: #912018;
+  border-color: #912018;
+}
+
+/* --------------------------------------------------------------------------
+   Forms & Inputs
+   -------------------------------------------------------------------------- */
+.admin-form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.admin-form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 600px) {
+  .admin-form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.admin-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.admin-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--adm-carbon);
+}
+
+.admin-hint {
+  font-size: 0.78rem;
+  color: var(--adm-slate-strong);
+}
+
+.admin-input,
+.admin-textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  background-color: var(--adm-white);
+  border: 1px solid var(--adm-border-strong);
+  border-radius: var(--adm-radius-sm);
+  font-family: var(--adm-font);
+  font-size: max(1rem, 1em);
+  line-height: 1.45;
+  color: var(--adm-carbon);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-input {
+  min-height: 44px;
+}
+
+.admin-textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.admin-input:hover,
+.admin-textarea:hover {
+  border-color: #9AA5B8;
+}
+
+.admin-input:focus,
+.admin-textarea:focus {
+  outline: none;
+  border-color: var(--adm-blue);
+  box-shadow: 0 0 0 3px rgba(36, 91, 255, 0.14);
+}
+
+.admin-fieldset {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-sm);
+  background-color: var(--adm-porcelain);
+}
+
+.admin-fieldset legend {
+  padding-inline: 0.35rem;
+}
+
+.admin-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  margin-top: 0.35rem;
+}
+
+.admin-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--adm-carbon);
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.admin-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--adm-blue);
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Jobs Table & Empty State
+   -------------------------------------------------------------------------- */
+.admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-sm);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+  background-color: var(--adm-white);
+}
+
+.admin-table thead {
+  background-color: var(--adm-ice-soft);
+  border-bottom: 1px solid var(--adm-border-strong);
+}
+
+.admin-table th {
+  padding: 0.7rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--adm-slate-strong);
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid var(--adm-border);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tbody tr:hover {
+  background-color: var(--adm-porcelain);
+}
+
+.admin-cell-id {
+  font-family: var(--adm-mono);
+  font-size: 0.8rem;
+  color: var(--adm-slate-strong);
+  white-space: nowrap;
+}
+
+.admin-cell-title {
+  font-weight: 600;
+  color: var(--adm-carbon);
+}
+
+.admin-cell-muted {
+  color: var(--adm-slate-strong);
+}
+
+.admin-col-actions {
+  text-align: right;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.admin-empty-state {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--adm-slate-strong);
+  background-color: var(--adm-porcelain);
+  border: 1px dashed var(--adm-border-strong);
+  border-radius: var(--adm-radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Native <dialog class="admin-dialog">
+   -------------------------------------------------------------------------- */
+.admin-dialog {
+  width: min(calc(100vw - 2rem), 460px);
+  padding: 0;
+  border: 1px solid var(--adm-border-strong);
+  border-radius: var(--adm-radius-md);
+  background-color: var(--adm-white);
+  color: var(--adm-carbon);
+  box-shadow: var(--adm-shadow-md);
+}
+
+.admin-dialog::backdrop {
+  background-color: rgba(18, 21, 27, 0.45);
+}
+
+.admin-dialog-body {
+  padding: 1.5rem 1.75rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.admin-dialog-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 650;
+  color: var(--adm-carbon);
+}
+
+.admin-dialog-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--adm-slate-strong);
+  line-height: 1.55;
+}
+
+.admin-dialog-actions {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-body *,
+  .admin-body *::before,
+  .admin-body *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

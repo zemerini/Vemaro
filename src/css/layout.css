@@ -1,0 +1,491 @@
+/* ==========================================================================
+   Vemaro Design System 2027 — Layout, Header, Native Drawer & Footer
+   ========================================================================== */
+
+/* Container & Architectural Grid Helpers */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+.container-narrow {
+  max-width: 980px;
+}
+
+.section {
+  padding-block: var(--space-section);
+  position: relative;
+}
+
+.section-tight {
+  padding-block: clamp(3rem, 5.5vw, 4.75rem);
+}
+
+.section-surface-white {
+  background-color: var(--color-white);
+}
+
+.section-surface-porcelain {
+  background-color: var(--color-porcelain);
+}
+
+.section-surface-ice {
+  background-color: var(--color-ice);
+}
+
+.section-surface-ice-soft {
+  background-color: var(--color-ice-soft);
+}
+
+.section-surface-dark {
+  background-color: var(--color-carbon);
+  color: var(--color-on-dark);
+}
+
+.section-surface-dark h1,
+.section-surface-dark h2,
+.section-surface-dark h3 {
+  color: var(--color-on-dark);
+}
+
+.section-surface-dark p {
+  color: var(--color-on-dark-muted);
+}
+
+.section-divider-top {
+  border-top: 1px solid var(--color-border);
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+.grid-stack {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Header — Crisp Swiss Floating Topbar */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  height: var(--header-height);
+  width: 100%;
+  background-color: rgba(250, 251, 253, 0.94);
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--duration-base) ease, border-color var(--duration-base) ease;
+}
+
+@supports (backdrop-filter: blur(8px)) {
+  .site-header {
+    background-color: rgba(250, 251, 253, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+.site-header.is-scrolled {
+  background-color: var(--color-white);
+  border-bottom-color: var(--color-border-strong);
+}
+
+.header-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+
+.site-logo img {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+
+/* Desktop Navigation */
+.site-nav {
+  display: none;
+  align-items: center;
+  gap: clamp(1.25rem, 2.2vw, 2.25rem);
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 2px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-slate-strong);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-fast) ease;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  background-color: var(--color-blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-base) var(--ease-architectural);
+}
+
+.nav-link:hover {
+  color: var(--color-carbon);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(0.4);
+}
+
+.nav-link[aria-current="page"] {
+  color: var(--color-carbon);
+  font-weight: 600;
+}
+
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.header-cta {
+  display: none;
+}
+
+/* Mobile Menu Trigger */
+.mobile-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-right: -8px;
+  color: var(--color-carbon);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) ease;
+}
+
+.mobile-menu-btn:hover {
+  background-color: var(--color-ice);
+}
+
+.mobile-menu-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (min-width: 960px) {
+  .site-nav {
+    display: flex;
+  }
+
+  .header-cta {
+    display: inline-flex;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+  }
+}
+
+/* Native <dialog class="mobile-drawer"> Overlay & Panel */
+.mobile-drawer {
+  margin: 0 0 0 auto;
+  padding: 0;
+  width: min(100vw, 400px);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-carbon);
+  box-shadow: var(--shadow-drawer);
+}
+
+.mobile-drawer::backdrop {
+  background-color: rgba(18, 21, 27, 0.42);
+}
+
+.mobile-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding-inline: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.drawer-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-right: -8px;
+  color: var(--color-carbon);
+  border-radius: var(--radius-sm);
+}
+
+.drawer-close-btn:hover {
+  background-color: var(--color-ice);
+}
+
+.drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-6) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-7);
+}
+
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 550;
+  letter-spacing: var(--ls-subtle);
+  color: var(--color-carbon);
+  text-decoration: none;
+  transition: color var(--duration-fast) ease, padding-left var(--duration-fast) ease;
+}
+
+.drawer-link:hover {
+  color: var(--color-blue);
+  padding-left: 6px;
+}
+
+.drawer-link[aria-current="page"] {
+  color: var(--color-blue);
+}
+
+.drawer-footer {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.drawer-contact-meta {
+  font-size: var(--fs-small);
+  color: var(--color-slate-strong);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.drawer-contact-meta a {
+  text-decoration: none;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.drawer-contact-meta a:hover {
+  color: var(--color-blue);
+}
+
+/* Site Footer — Grounded Carbon Black Architectural Base */
+.site-footer {
+  background-color: var(--color-carbon);
+  color: var(--color-on-dark);
+  border-top: 1px solid var(--color-dark-border);
+  padding-block: clamp(3.5rem, 6vw, 5.5rem) var(--space-6);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-7);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--color-dark-border);
+}
+
+@media (min-width: 720px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer-grid {
+    grid-template-columns: 1.8fr 1fr 1fr 1.25fr;
+    gap: var(--space-8);
+  }
+}
+
+.footer-brand {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.footer-brand img {
+  height: 30px;
+  width: auto;
+}
+
+.footer-brand p {
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--color-on-dark-muted);
+  max-width: 34ch;
+}
+
+.footer-heading {
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-on-dark);
+  margin-bottom: var(--space-4);
+  letter-spacing: 0.01em;
+}
+
+.footer-links {
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: var(--fs-small);
+  color: var(--color-on-dark-muted);
+  text-decoration: none;
+  transition: color var(--duration-fast) ease;
+}
+
+.footer-links a:hover {
+  color: var(--color-white);
+}
+
+.footer-contact-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--color-on-dark-muted);
+}
+
+.footer-contact-list a {
+  color: var(--color-on-dark);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding-bottom: 1px;
+  transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.footer-contact-list a:hover {
+  color: #93B0FF;
+  border-bottom-color: #93B0FF;
+}
+
+.footer-bottom {
+  padding-top: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .footer-bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--fs-xs);
+  color: var(--color-on-dark-subtle);
+}
+
+.footer-legal a {
+  color: var(--color-on-dark-muted);
+  text-decoration: none;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  transition: color var(--duration-fast) ease;
+}
+
+.footer-legal a:hover {
+  color: var(--color-white);
+}
+
+/* Creator Credit — Preserving LUANA.png exact aspect ratio cleanly on dark surface */
+.footer-creator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: var(--fs-xs);
+  color: var(--color-on-dark-subtle);
+  text-decoration: none;
+  min-height: 32px;
+  transition: color var(--duration-fast) ease;
+}
+
+.footer-creator:hover {
+  color: var(--color-white);
+}
+
+.footer-creator img {
+  height: 14px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  filter: brightness(0) invert(1);
+  opacity: 0.78;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.footer-creator:hover img {
+  opacity: 1;
+}
