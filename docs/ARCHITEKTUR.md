@@ -27,15 +27,15 @@ Die überarbeitete Website von **Vemaro GbR** verbindet eine moderne, zurückhal
 ├── uploads/            # Abgesicherter Deny-All-Schutzordner (keine aktiven Uploads mehr)
 ├── scripts/            # CLI-Hilfsskripte (werden NICHT nach dist/ kopiert)
 ├── jobs.php / jobs.json / schema.sql / vemaro-admin-portal.php
-├── Bilder/Logo.png, Bilder/LUANA.png  # Erhaltene Original-Markenassets
+├── Bilder/Logo.png                  # Erhaltenes Original-Markenasset
 └── dist/               # Deployment-fertiger Build-Ordner für IONOS
 ```
 
 ## Design-System & Markenauftritt
 
 - **Farbsystem:** Porcelain White (`#FAFBFD`), Pure White (`#FFFFFF`), Ice Silver (`#E9EDF3`), Carbon Black (`#12151B`), Slate Grey (`#626B79` / `#4A5362` für WCAG-AA-Kontrast), Electric Blue (`#245BFF`), Deep Blue (`#133BC4`).
-- **Typografie:** Lokal gebündelte WOFF2-Schriften über `@fontsource-variable/plus-jakarta-sans` (Display) und `@fontsource/ibm-plex-sans` (Fließtext) – **keine externen Google-Fonts-Anfragen**.
-- **Logo:** Behutsam modernisierte Vektor-Varianten (`brand/vemaro-logo.svg`, `brand/vemaro-logo-light.svg`, `brand/vemaro-mark.svg`, `brand/favicon.svg`). Die Originaldatei `Bilder/Logo.png` sowie der Footer-Hinweis `Website by` mit `Bilder/LUANA.png` bleiben erhalten.
+- **Typografie:** Lokal gebündelte WOFF2-Schriften über `@fontsource-variable/plus-jakarta-sans` (Display), `@fontsource/ibm-plex-sans` (Fließtext) und `@fontsource/cormorant-garamond` Italic (dezente Designer-Signatur im Footer) – **keine externen Google-Fonts-Anfragen**.
+- **Logo & Signatur:** Behutsam modernisierte Vektor-Varianten (`brand/vemaro-logo.svg`, `brand/vemaro-logo-light.svg`, `brand/vemaro-mark.svg`, `brand/favicon.svg`); Originaldatei `Bilder/Logo.png` bleibt erhalten. Im Footer aller öffentlichen Seiten steht die dezente Signatur *„Website by Leard Mucolli“*.
 
 ## 3D-Erlebnis & Performance-Strategie
 

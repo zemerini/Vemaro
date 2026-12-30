@@ -8,12 +8,12 @@ Diese Checkliste dient dem Projektinhaber für die Abnahme nach dem Build bzw. n
 - [ ] Hero-Überschrift *„Wenn Personal fehlt, sind wir da.“* ist sofort lesbar (kein leerer Screen, kein blockierender Loader).
 - [ ] Auf Desktop überlagert die rechte 3D-Szene **nicht** den linken Textblock.
 - [ ] Auf Mobilgeräten erscheinen die klaren Architektur-SVGs ohne abgeschnittene Ränder oder horizontales Scrollen.
-- [ ] Footer zeigt `vemaro-logo-light.svg`, `Impressum`, `Datenschutz` und `Website by` + `LUANA.png` sauber proportioniert.
+- [ ] Footer zeigt `vemaro-logo-light.svg`, `Impressum`, `Datenschutz` und die dezente Signatur *„Website by Leard Mucolli“* sauber proportioniert.
 
 ## 2. 3D-Erlebnis, Scrollen & Barrierefreiheit
 
 - [ ] Kapitel 01 → 06 vorwärts **und** rückwärts scrollen: Gebäude öffnet sich, Kassenband bewegt sich, Regale füllen sich, Kartons/Hubwagen richten sich aus, Bodenreinigungsmaschine zieht Glanzspur, Übersicht zieht zurück.
-- [ ] Kapitel-Leiste rechts (`01`–`06`) springt sauber zu jedem Abschnitt und zeigt den aktiven Punkt.
+- [ ] Vertikale Scroll-Timeline rechts (`01`–`04`, Desktop) bzw. kompakte Bottom-Leiste (Mobil) erscheint nur innerhalb des Storyboards, füllt sich sauber in Electric Blue und springt zu den jeweiligen Leistungsbereichen.
 - [ ] Mit aktivierter Betriebssystem-Einstellung **„Bewegung reduzieren“ (`prefers-reduced-motion: reduce`)**: kein WebGL-Bewegungsablauf, stattdessen ruhige SVG-Ansichten.
 - [ ] Mit **Tastatur** (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`) durch Header, Skip-Link, mobiles `<dialog>`-Menü, Formulare und Job-Akkordeons navigieren. Fokusrahmen sind deutlich sichtbar.
 - [ ] Im DevTools-Network-Tab prüfen: **keine** Anfragen an `fonts.googleapis.com` oder `fonts.gstatic.com`.
@@ -21,7 +21,7 @@ Diese Checkliste dient dem Projektinhaber für die Abnahme nach dem Build bzw. n
 
 ## 3. Leistungen & Über uns
 
-- [ ] `leistungen.html`: Alle vier Bereiche zeigen auf Desktop die 3D-Vorschau auf der rechten Seite (Wechsel beim Scrollen) und auf Mobilgeräten die jeweilige SVG-Illustration.
+- [ ] `leistungen.html`: Alle vier Bereiche zeigen jeweils ihre eigene animierte 3D-Szene (Desktop & Mobil über den gemeinsamen Scissor-WebGL-Kontext) bzw. bei `prefers-reduced-motion` / ohne WebGL die passende SVG-Illustration.
 - [ ] Klick auf *„Kassenkräfte anfragen“* (bzw. Warenverräumung, Lagerhelfer, Reinigungskräfte) öffnet `kontakt.html?service=...` mit passender Vorauswahl im Dropdown.
 - [ ] `ueber-uns.html`: Alle Angaben (Bremen, Goosestraße 71, 4 Bereiche, Kontakt) stimmen sachlich.
 
