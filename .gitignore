@@ -11,6 +11,8 @@ handler/config.local.php
 # Runtime storage & logs
 storage/.ratelimit/*.json
 storage/.emails/*.log
+storage/*.sqlite
+storage/*.sqlite-*
 uploads/.ratelimit/*.json
 uploads/.emails/*.log
 uploads/applications/**

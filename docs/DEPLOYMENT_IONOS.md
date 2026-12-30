@@ -31,6 +31,11 @@ Erstellen Sie auf dem IONOS-Server (oder lokal außerhalb von Git) die Datei `ha
 
 > Hinweis zur Mail-Zustellung: Standardmäßig nutzt `handler/mail-helper.php` den IONOS-kompatiblen PHP-`mail()`-Transport mit Envelope-Sender `-finfo@vemaro.de`. Die Konstanten `SMTP_*` in `config.example.php` sind als Platzhalter vorbereitet, falls später auf authentifiziertes SMTP umgestellt werden soll (aktuell wird **kein** SMTP-Client ohne Bibliothek aktiviert).
 
+### Trennung: Lokale Entwicklung vs. IONOS-Produktion
+
+- **Lokal:** Mit `php scripts/setup-local-admin.php` wird eine nicht getrackte `handler/config.local.php` (Rechte `0600`) samt isolierter SQLite-Testdatenbank `storage/local-jobs.sqlite` eingerichtet. `dist/handler/config.php` liest diese Root-Konfiguration **ausschließlich auf `localhost` / `127.0.0.1`**, sodass sie bei `npm run build` erhalten bleibt und **niemals** in `dist/` oder auf IONOS landet.
+- **Produktion (IONOS):** Legen Sie eine eigene `handler/config.local.php` direkt auf dem IONOS-Server mit `DB_DRIVER = 'mysql'` und den rotierten MySQL-Zugangsdaten an. Die SQLite-Option wird auf Nicht-Loopback-Hosts automatisch ignoriert.
+
 ## 3. Datenbank (falls noch nicht vorhanden)
 
 - Prüfen Sie über phpMyAdmin bei IONOS, ob die Tabelle `jobs` bereits mit Ihren Live-Stellen existiert.

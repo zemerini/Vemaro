@@ -24,10 +24,16 @@ if (
 }
 
 // MySQL-Datenbank (IONOS Kundencenter → Datenbanken)
+define('DB_DRIVER', 'mysql');
 define('DB_HOST', 'YOUR_DB_HOST');
 define('DB_NAME', 'YOUR_DB_NAME');
 define('DB_USER', 'YOUR_DB_USER');
 define('DB_PASS', 'YOUR_DB_PASSWORD');
+
+// Nur für lokale Entwicklung ohne MySQL (auf IONOS deaktiviert lassen!):
+// Führen Sie lokal einfach aus: php scripts/setup-local-admin.php
+// define('DB_DRIVER', 'sqlite');
+// define('DB_SQLITE_PATH', '/absoluter/pfad/zum/projekt/storage/local-jobs.sqlite');
 
 // Admin-Portal Passwort-Hash (generiert mit: php scripts/generate-admin-hash.php)
 define('ADMIN_PASSWORD_HASH', 'YOUR_PASSWORD_HASH');

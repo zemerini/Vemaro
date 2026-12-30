@@ -22,9 +22,38 @@ if (
     exit('Forbidden');
 }
 
+if (!function_exists('vemaroIsLocalRequest')) {
+    function vemaroIsLocalRequest(): bool
+    {
+        if (PHP_SAPI === 'cli') {
+            return true;
+        }
+
+        $remoteAddr = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $httpHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+
+        $isLoopback = in_array($remoteAddr, ['127.0.0.1', '::1'], true);
+        $isLocalHost = (
+            str_starts_with($httpHost, 'localhost') ||
+            str_starts_with($httpHost, '127.0.0.1') ||
+            str_starts_with($httpHost, '[::1]')
+        );
+
+        return $isLoopback && $isLocalHost;
+    }
+}
+
 $localConfig = __DIR__ . '/config.local.php';
 if (is_file($localConfig)) {
     require_once $localConfig;
+} elseif (vemaroIsLocalRequest() && basename(dirname(__DIR__)) === 'dist') {
+    // Lokal aus dist/ ausgeliefert: Projekt-Root-Konfiguration lesen,
+    // damit npm run build (emptyOutDir: true) keine lokalen Secrets löscht
+    // und dist/ niemals config.local.php enthält.
+    $rootLocalConfig = dirname(__DIR__, 2) . '/handler/config.local.php';
+    if (is_file($rootLocalConfig)) {
+        require_once $rootLocalConfig;
+    }
 }
 
 if (!function_exists('vemaroEnv')) {
@@ -37,6 +66,14 @@ if (!function_exists('vemaroEnv')) {
         $trimmed = trim($value);
         return $trimmed !== '' ? $trimmed : $default;
     }
+}
+
+// Datenbank-Treiber ('mysql' für IONOS-Produktion; 'sqlite' ausschließlich lokal)
+if (!defined('DB_DRIVER')) {
+    define('DB_DRIVER', strtolower(vemaroEnv('VEMARO_DB_DRIVER', 'mysql')));
+}
+if (!defined('DB_SQLITE_PATH')) {
+    define('DB_SQLITE_PATH', vemaroEnv('VEMARO_DB_SQLITE_PATH', ''));
 }
 
 // Datenbank-Konfiguration (leer = automatischer Fallback auf jobs.json)
