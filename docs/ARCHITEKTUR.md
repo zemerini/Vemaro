@@ -34,7 +34,7 @@ Die überarbeitete Website von **Vemaro GbR** verbindet eine moderne, zurückhal
 ## Design-System & Markenauftritt
 
 - **Farbsystem:** Porcelain White (`#FAFBFD`), Pure White (`#FFFFFF`), Ice Silver (`#E9EDF3`), Carbon Black (`#12151B`), Slate Grey (`#626B79` / `#4A5362` für WCAG-AA-Kontrast), Electric Blue (`#245BFF`), Deep Blue (`#133BC4`).
-- **Typografie:** Lokal gebündelte WOFF2-Schriften über `@fontsource-variable/plus-jakarta-sans` (Display), `@fontsource/ibm-plex-sans` (Fließtext) und `@fontsource/cormorant-garamond` Italic (dezente Designer-Signatur im Footer) – **keine externen Google-Fonts-Anfragen**.
+- **Typografie:** Lokal gebündelte WOFF2-Schriften über `@fontsource-variable/plus-jakarta-sans` (Display) und `@fontsource/ibm-plex-sans` (Fließtext sowie dezente Sans-Serif-Signatur im Footer) – **keine externen Google-Fonts-Anfragen**.
 - **Logo & Signatur:** Behutsam modernisierte Vektor-Varianten (`brand/vemaro-logo.svg`, `brand/vemaro-logo-light.svg`, `brand/vemaro-mark.svg`, `brand/favicon.svg`); Originaldatei `Bilder/Logo.png` bleibt erhalten. Im Footer aller öffentlichen Seiten steht die dezente Signatur *„Website by Leard Mucolli“*.
 
 ## 3D-Erlebnis & Performance-Strategie

@@ -462,28 +462,26 @@
   color: var(--color-white);
 }
 
-/* Editorial Footer Credit — Understated Typographic Signature */
+/* Editorial Footer Credit — Minimalist Sans-Serif Designer Signature */
 .footer-credit {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.36rem;
+  gap: 0.34rem;
   margin: 0;
-  font-size: clamp(0.76rem, 0.72rem + 0.12vw, 0.84rem);
-  letter-spacing: 0.02em;
+  font-family: var(--font-body);
+  font-size: 0.8125rem; /* 13px */
+  letter-spacing: 0.03em;
   line-height: 1.4;
 }
 
 .footer-credit-prefix {
-  font-family: var(--font-body);
   font-weight: 400;
-  color: #9BA5B6;
+  color: #8F99AA;
 }
 
 .footer-credit-name {
-  font-family: var(--font-signature);
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
-  font-size: 1.18em;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.035em;
   color: #E8EDF5;
 }

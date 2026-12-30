@@ -458,7 +458,7 @@ export function createCheckoutStation(materials, options = {}) {
   const posAttr = paperGeo.attributes.position;
   for (let i = 0; i < posAttr.count; i++) {
     const py = posAttr.getY(i);
-    const t = (py + 0.0575) / 0.115;
+    const t = Math.max(0, Math.min(1, (py + 0.0575) / 0.115));
     posAttr.setZ(i, Math.pow(t, 1.85) * 0.052);
   }
   paperGeo.computeVertexNormals();

@@ -32,6 +32,7 @@ const SERVICE_CONFIG = {
     margin: 1.24,
     shadowY: -0.008,
     shadowScale: [5.4, 2.8],
+    fallbackBounds: [[-2.1, 0, -0.65], [2.1, 1.9, 0.65]],
   },
   warenverraeumung: {
     azimuth: 0.44,
@@ -40,6 +41,7 @@ const SERVICE_CONFIG = {
     margin: 1.22,
     shadowY: -0.008,
     shadowScale: [5.6, 2.6],
+    fallbackBounds: [[-2.3, 0, -0.6], [2.3, 2.7, 0.6]],
   },
   lagerhelfer: {
     azimuth: 0.54,
@@ -48,6 +50,7 @@ const SERVICE_CONFIG = {
     margin: 1.22,
     shadowY: -0.008,
     shadowScale: [6.4, 5.4],
+    fallbackBounds: [[-2.7, 0, -2.0], [2.7, 3.6, 2.0]],
   },
   reinigungskraefte: {
     azimuth: 0.58,
@@ -56,6 +59,7 @@ const SERVICE_CONFIG = {
     margin: 1.22,
     shadowY: -0.148,
     shadowScale: [5.4, 3.3],
+    fallbackBounds: [[-2.2, -0.15, -1.2], [2.2, 1.6, 1.2]],
   },
 };
 
@@ -293,6 +297,20 @@ export function initServicePreview({ root = null, canvas = null, frames = [] } =
     model.update(0, 0.25);
     scene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(model.group);
+    const boxFinite =
+      !box.isEmpty() &&
+      Number.isFinite(box.min.x) &&
+      Number.isFinite(box.min.y) &&
+      Number.isFinite(box.min.z) &&
+      Number.isFinite(box.max.x) &&
+      Number.isFinite(box.max.y) &&
+      Number.isFinite(box.max.z);
+    if (!boxFinite && cfg.fallbackBounds) {
+      box.set(
+        new THREE.Vector3(...cfg.fallbackBounds[0]),
+        new THREE.Vector3(...cfg.fallbackBounds[1]),
+      );
+    }
     // Pad slightly on warehouse & shelving so animated extremes never touch frame edge
     if (key === 'lagerhelfer') {
       box.expandByVector(new THREE.Vector3(0.18, 0.18, 0.22));
@@ -369,6 +387,18 @@ export function initServicePreview({ root = null, canvas = null, frames = [] } =
   };
 
   const hasAnyVisibleFrame = () => entries.some((e) => e.isIntersecting);
+
+  const syncVisibilityFromRects = () => {
+    const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+    let anyVisible = false;
+    for (const entry of entries) {
+      const rect = entry.frame.getBoundingClientRect();
+      const visible = rect.width > 1 && rect.height > 1 && rect.bottom > -120 && rect.top < vh + 120;
+      entry.isIntersecting = visible;
+      if (visible) anyVisible = true;
+    }
+    return anyVisible;
+  };
 
   const renderFrame = (dt) => {
     const canvasRect = canvas.getBoundingClientRect();
@@ -544,15 +574,34 @@ export function initServicePreview({ root = null, canvas = null, frames = [] } =
     startLoop();
   };
 
+  const onScroll = () => {
+    if (syncVisibilityFromRects() && isTabVisible && !contextLost) {
+      startLoop();
+    }
+  };
+
   window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('visibilitychange', onVisibility);
   canvas.addEventListener('webglcontextlost', onContextLost, false);
   canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
   resize();
-  // Kick off initial render cleanly for currently visible frames
+  // Synchronously seed visibility before first frame so initial load never waits for IO
+  syncVisibilityFromRects();
   renderFrame(0.016);
   startLoop();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (disposed || contextLost) return;
+      resize();
+      if (syncVisibilityFromRects() && isTabVisible) {
+        renderFrame(0.016);
+        startLoop();
+      }
+    });
+  }
 
   return {
     destroy() {
@@ -561,6 +610,7 @@ export function initServicePreview({ root = null, canvas = null, frames = [] } =
       stopLoop();
 
       window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
